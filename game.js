@@ -134,7 +134,6 @@ for(let i=0;i<25;i++){const p=clearSpot();if(Math.random()<.65){const t=new THRE
 for(let i=0;i<16;i++){const p=clearSpot();crate(p.x,p.z)}
 const pad=new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.5,.18,32),mat(0x3b5144));pad.position.set(0,.02,-198);scene.add(pad);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,12,12),new THREE.MeshBasicMaterial({color:0xa7c68d,transparent:true,opacity:.25}));beam.position.set(0,6,-198);scene.add(beam);
 const modelPaths=[
- {file:"cc0_zombie.glb",kind:"walker"},
  {file:"zombie_character.glb",kind:"walker"},
  {file:"zombie_character_2.glb",kind:"walker"},
  {file:"zombie_character_3.glb",kind:"walker"},
@@ -142,12 +141,13 @@ const modelPaths=[
  {file:"two_headed_zombie.glb",kind:"walker"},
  {file:"three_headed_zombie.glb",kind:"walker"},
  {file:"mummy.glb",kind:"walker"},
+ {file:"mummy_prop.glb",kind:"walker"},
  {file:"bone_crawler_creature.glb",kind:"crawler"},
  {file:"skeletal_spider.glb",kind:"crawler"},
  {file:"demon_creature.glb",kind:"stalker"},
  {file:"horror_creature.glb",kind:"stalker"}
-];
-await Promise.all(modelPaths.map(async entry=>{try{const asset=await loader.loadAsync("./assets/zombies/"+entry.file);asset.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.68,o.material.roughness??.8);o.material.envMapIntensity=.45}}});models.push({scene:asset.scene,animations:asset.animations||[],kind:entry.kind})}catch(e){console.warn("Creature model unavailable:",entry.kind,e)}}));
+]
+await Promise.all(modelPaths.map(async entry=>{try{const asset=await loader.loadAsync("./models/zombies/"+entry.file);asset.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.68,o.material.roughness??.8);o.material.envMapIntensity=.45}}});models.push({scene:asset.scene,animations:asset.animations||[],kind:entry.kind})}catch(e){console.warn("Creature model unavailable:",entry.kind,e)}}));
 const mrWorldObjects=scene.children.filter(o=>!o.isLight);
 const mrLoot=loot.slice(0,6);
 const lootHome=loot.map(l=>l.g.position.clone());
