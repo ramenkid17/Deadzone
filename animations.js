@@ -8,8 +8,8 @@ export function createZombieRig(model) {
     let kind="spine";
     if(/thigh|upleg|upper.?leg|hip/.test(name))kind="thigh";
     else if(/calf|shin|lower.?leg|leg|foot|ankle/.test(name))kind="lowerLeg";
-    else if(/upper.?arm|arm|shoulder/.test(name))kind="upperArm";
     else if(/forearm|lower.?arm|hand/.test(name))kind="lowerArm";
+    else if(/upper.?arm|arm|shoulder/.test(name))kind="upperArm";
     else if(/neck|head|jaw/.test(name))kind="head";
     else if(/tail/.test(name))kind="tail";
     else if(/tentacle/.test(name))kind="tentacle";
