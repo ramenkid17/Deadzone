@@ -7,6 +7,7 @@ A browser-based 3D survival prototype using Three.js.
 - Enterable houses with hinged doors, walkable interiors, varied furniture layouts, and occasional interior lights.
 - Collision around building walls, furniture, doors, cars, and trees.
 - Searchable supply, ammunition, and medical caches; collect five supply crates to unlock the extraction beacon.
+- Live minimap showing the player's heading, nearby unsearched caches, and the extraction marker.
 - Flashlight toggle, crouching, and a stamina meter that drains while sprinting and recovers at rest.
 - Escalating zombie waves, health, ammo, reloads and a simple supplies counter.
 - Experimental PeerJS room connection (one host and one guest); currently synchronizes player positions only.
