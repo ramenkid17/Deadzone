@@ -11,7 +11,7 @@ A browser-based 3D survival prototype using Three.js.
 - Flashlight toggle, crouching, and a stamina meter that drains while sprinting and recovers at rest.
 - Escalating zombie waves, health, ammo, reloads and a simple supplies counter.
 - Experimental PeerJS room connection (one host and one guest); currently synchronizes player positions only.
-- Experimental WebXR entry point.
+- Separate WebXR VR Survival and Mixed Reality Room Mode entry points (MR appears only when the browser reports `immersive-ar` support). MR hides the virtual neighborhood and places a small set of supply caches in front of the player, leaving the headset passthrough view visible when the browser provides it.
 
 ## Run locally
 1. Download the repository.
@@ -41,4 +41,4 @@ The abandoned house asset is CC0. The zombie pack permits use in a project but p
 - Esc: release mouse
 
 ## Known limitations
-This is a prototype, not a finished multiplayer game. Co-op currently shows the other player's position, but zombies, loot, inventory, damage, and extraction are not shared or server-authoritative. The supplied zombie models have no animation clips, so movement is procedural. WebXR controls need more testing.
+This is a prototype, not a finished multiplayer game. Co-op currently shows the other player's position, but zombies, loot, inventory, damage, and extraction are not shared or server-authoritative. The supplied zombie models have no animation clips, so movement is procedural. WebXR controls need more testing. MR passthrough depends on the headset browser exposing WebXR `immersive-ar`; the Quest 3S hardware supports color passthrough, but this browser prototype cannot force camera passthrough when the browser does not expose that session mode. The MR mode is an early room-scale prototype, not a finished spatial-mapping or room-mesh system. Test in a clear play area and keep real walkways unobstructed.
