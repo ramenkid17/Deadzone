@@ -71,6 +71,8 @@ function house(x,z,i){
  const doorBlock={minX:doorX-doorWidth/2,maxX:doorX+doorWidth/2,minZ:front-.12,maxZ:front+.25};
  obstacles.push(doorBlock);doors.push({hinge,block:doorBlock,open:false,x:doorX,z:front});
  const doorFrame=box(doorX,1,front+.08,doorWidth+.18,2.12,.08,0x40362d,false);
+ // A few houses still have working interior lights; others are dark.
+ if(i%3===0){const roomLight=new THREE.PointLight(0xb6c9a8,.72,10,2);roomLight.position.set(x,2.65,z-1);scene.add(roomLight)}
  // Furniture varies by house to make interiors feel less repetitive.
  const roomStyle=i%4;
  if(roomStyle===0){box(x+1.25,.48,z-.7,2.1,.18,1.1,0x51483d);box(x+1.25,.9,z-.7,.12,.75,.12,0x51483d);box(x-1.1,.55,z-1.8,1.6,1.1,.75,0x4b514b)}
