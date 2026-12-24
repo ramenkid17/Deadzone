@@ -11,8 +11,52 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),mat(0x343a32));grou
 const road=new THREE.Mesh(new THREE.PlaneGeometry(12,240),mat(0x252a29));road.rotation.x=-Math.PI/2;road.position.set(0,-.04,-90);scene.add(road);
 const box=(x,y,z,w,h,d,c,solid=true)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));o.position.set(x,y,z);scene.add(o);if(solid)obstacles.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});return o};
 const blocked=(x,z,r=.4)=>obstacles.some(o=>x+r>o.minX&&x-r<o.maxX&&z+r>o.minZ&&z-r<o.maxZ);
-function house(x,z,i){const w=7+Math.random()*4,d=7+Math.random()*4,h=3.5+Math.random()*1.5,colors=[0x77776b,0x625e55,0x7c6654,0x58665e,0x777d78,0x554f49];box(x,h/2,z,w,h,d,colors[i%6]);const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.78,1.7,4),mat([0x302d2a,0x45413a,0x343b36][i%3]));roof.position.set(x,h+.7,z);roof.rotation.y=Math.PI/4;scene.add(roof);const front=z+d/2+.07;box(x-1.5,1,front,.9,2,.12,0x30251e,false);for(const side of [-1,1]){const wx=x+side*2;box(wx,2.1,front,1.2,1.05,.12,0x202c2b,false);if(Math.random()>.25)box(wx,2.1,front+.1,1.3,.12,.08,0x493c30,false)}if(i%2===0)box(x+w*.72,1,z-d*.25,2.3,2,3,0x4b5149);if(Math.random()>.45)for(let n=-2;n<=2;n++)box(x+n*1.25,.5,front+3,.1,1,.1,0x4a473e,false)}
-function clearSpot(){for(let n=0;n<100;n++){const x=(Math.random()-.5)*75,z=-8-Math.random()*175;if(!blocked(x,z,1.5))return{x,z}}return{x:0,z:-40}}
+function house(x,z,i){
+ const w=7+Math.random()*4,d=7+Math.random()*4,h=3.5+Math.random()*1.5;
+ const colors=[0x77776b,0x625e55,0x7c6654,0x58665e,0x777d78,0x554f49],roofColors=[0x302d2a,0x45413a,0x343b36];
+ const color=colors[i%colors.length],front=z+d/2+.07,style=i%5;
+ box(x,h/2,z,w,h,d,color);
+ if(style===0||style===3){
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.78,1.7,4),mat(roofColors[i%3]));
+  roof.position.set(x,h+.7,z);roof.rotation.y=Math.PI/4;scene.add(roof);
+ }else{
+  box(x,h+.22,z,w+.35,.38,d+.35,roofColors[i%3],false);
+  if(style===1){
+   const wingX=x+(i%2?1:-1)*(w*.58);
+   box(wingX,h*.34,z-1.1,2.8,h*.68,d*.62,color);
+   box(wingX,h*.68,z-1.1,3,.25,d*.67,roofColors[(i+1)%3],false);
+   obstacles.push({minX:wingX-1.4,maxX:wingX+1.4,minZ:z-1.1-d*.31,maxZ:z-1.1+d*.31});
+  }
+ }
+ if(style===2||style===4){
+  const porchZ=front+1.35;
+  box(x,.18,porchZ,w*.62,.28,2.5,0x51483d);
+  for(const side of [-1,1])box(x+side*w*.29,1.25,porchZ, .16,2.5,.16,0x5c5145);
+  obstacles.push({minX:x-w*.31,maxX:x+w*.31,minZ:front+.15,maxZ:porchZ+1.25});
+ }
+ if(style===3){
+  const garageX=x+w*.68,garageZ=z+.65;
+  box(garageX,1.25,garageZ,3.2,2.5,3.8,0x625d54);
+  box(garageX,1.1,garageZ+1.94,2.65,2,.12,0x373a37,false);
+  obstacles.push({minX:garageX-1.6,maxX:garageX+1.6,minZ:garageZ-1.9,maxZ:garageZ+1.9});
+ }
+ if(i%3===0){
+  const chimney=new THREE.Mesh(new THREE.BoxGeometry(.8,2,.8),mat(0x51443a));
+  chimney.position.set(x+w*.28,h+1,z-d*.22);scene.add(chimney);
+ }
+ box(x-1.5,1,front,.9,2,.12,0x30251e,false);
+ for(const side of [-1,1]){
+  const wx=x+side*2;
+  box(wx,2.1,front,1.2,1.05,.12,0x202c2b,false);
+  if(Math.random()>.25)box(wx,2.1,front+.1,1.3,.12,.08,0x493c30,false);
+  if(style===4)box(wx,1.1,front+.12,.12,2,.1,0x493c30,false);
+ }
+ if(Math.random()>.55){
+  const fenceZ=front+4,span=5+Math.random()*5;
+  for(let n=0;n<Math.floor(span);n++)box(x-span/2+n, .55,fenceZ,.12,1.1,.12,0x51483d,false);
+  box(x,.95,fenceZ,span, .12,.12,0x51483d,false);
+ }
+}function clearSpot(){for(let n=0;n<100;n++){const x=(Math.random()-.5)*75,z=-8-Math.random()*175;if(!blocked(x,z,1.5))return{x,z}}return{x:0,z:-40}}
 function crate(x,z){const g=new THREE.Group(),c=mat(0x826a43);const a=new THREE.Mesh(new THREE.BoxGeometry(.9,.7,.8),c);a.position.y=.38;g.add(a);const stripe=new THREE.Mesh(new THREE.BoxGeometry(.95,.1,.84),mat(0xb5a16e));stripe.position.y=.5;g.add(stripe);const l=new THREE.PointLight(0xd5b477,1.4,4);l.position.y=1;g.add(l);g.position.set(x,0,z);scene.add(g);loot.push({g,used:false})}
 for(let z=-14,i=0;z>-185;z-=23+Math.random()*8)for(const s of [-1,1])house(s*(13+Math.random()*7),z+(Math.random()-.5)*7,i++);
 for(let i=0;i<25;i++){const p=clearSpot();if(Math.random()<.65){const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,2.8,6),mat(0x30281f));t.position.set(p.x,1.4,p.z);scene.add(t);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7,1),mat(0x2d3c31));crown.position.set(p.x,3.3,p.z);scene.add(crown);obstacles.push({minX:p.x-.7,maxX:p.x+.7,minZ:p.z-.7,maxZ:p.z+.7})}else box(p.x,.5,p.z,1.6,1,.8,0x3e4541,false)}
@@ -26,7 +70,7 @@ let running=false,health=100,kills=0,round=1,remaining=9,spawn=1,ammo=12,reserve
 const fwd=new THREE.Vector3(),right=new THREE.Vector3();
 function hud(){$("round").textContent=round;$("kills").textContent=kills;$("health").textContent=Math.ceil(health);$("left").textContent=zombies.filter(z=>z.alive).length+remaining;$("supplies").textContent=supplies+" / 5";$("ammo").textContent=ammo+" / "+reserve;$("objectiveText").textContent=openExit?"Extraction open — reach the green beacon":"Find 5 supply crates ("+supplies+"/5)";$("roomStatus").textContent=room?"CO-OP "+room:"SOLO SESSION"}
 function overlay(t,d){running=false;$("overlay").style.display="flex";$("overlay").querySelector("h1").innerHTML=t.replace(" ","<br>");$("overlay").querySelector("p").textContent=d;$("start").textContent="PLAY AGAIN";document.exitPointerLock?.()}
-function start(){health=100;kills=0;round=1;remaining=9;spawn=1;ammo=12;reserve=60;supplies=0;openExit=false;for(const z of zombies)scene.remove(z.g);zombies.length=0;for(const l of loot)if(l.used){}camera.position.set(0,1.7,12);yaw=0;pitch=0;running=true;$("overlay").style.display="none";hud();renderer.domElement.requestPointerLock?.()}
+function start(){health=100;kills=0;round=1;remaining=9;spawn=1;ammo=12;reserve=60;supplies=0;openExit=false;for(const z of zombies)scene.remove(z.g);zombies.length=0;for(const l of loot){l.used=false;scene.add(l.g)}camera.position.set(0,1.7,12);yaw=0;pitch=0;running=true;$("overlay").style.display="none";hud();renderer.domElement.requestPointerLock?.()}
 function zombie(){const a=Math.random()*Math.PI*2,d=22+Math.random()*14,x=THREE.MathUtils.clamp(camera.position.x+Math.cos(a)*d,-105,105),z=THREE.MathUtils.clamp(camera.position.z+Math.sin(a)*d,-205,18),g=new THREE.Group();if(models.length){const m=models[Math.floor(Math.random()*models.length)].clone(true),b=new THREE.Box3().setFromObject(m),s=new THREE.Vector3();b.getSize(s);m.scale.setScalar(2/Math.max(s.y,.01));const b2=new THREE.Box3().setFromObject(m);m.position.y=-b2.min.y;g.add(m)}else{const b=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.9,4,8),mat(0x65735a));b.position.y=1;g.add(b)}g.position.set(x,0,z);scene.add(g);zombies.push({g,hp:round>3?2:1,speed:.8+Math.random()*.35+round*.04,alive:true,attack:0,phase:Math.random()*6})}
 function fire(){if(!running||fireWait>0||ammo<=0)return;ammo--;fireWait=.25;const dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);let hit=null,best=40;for(const z of zombies){if(!z.alive)continue;const c=z.g.position.clone();c.y+=1;const v=c.clone().sub(camera.position),d=v.dot(dir);if(d>0&&d<best&&camera.position.clone().addScaledVector(dir,d).distanceTo(c)<1.1){hit=z;best=d}}if(hit&&--hit.hp<=0){hit.alive=false;scene.remove(hit.g);kills++;if(Math.random()<.4){const p=hit.g.position;crate(p.x,p.z)}}hud()}
 function use(){let found=null,dist=2.8;for(const l of loot)if(!l.used){const d=l.g.position.distanceTo(camera.position);if(d<dist){found=l;dist=d}}if(found){found.used=true;scene.remove(found.g);supplies++;if(supplies>=5)openExit=true}else if(openExit&&camera.position.distanceTo(new THREE.Vector3(0,0,-198))<5){overlay("EXTRACTION COMPLETE","You escaped with "+supplies+" supplies and "+kills+" eliminations.")}hud()}
