@@ -149,7 +149,7 @@ function animate(){
  const dt=Math.min(clock.getDelta(),.05);
  fireWait=Math.max(0,fireWait-dt);
  updateAtmosphere(atmosphere,dt,camera);updateWeather(weather,dt,camera,clock.elapsedTime);updateWorldLighting(streetEnvironment,clock.elapsedTime,camera,sun,scene);
- if(running){const crouching=keys.KeyC,sprinting=keys.ShiftLeft&&!crouching&&stamina>0;if(sprinting)stamina=Math.max(0,stamina-24*dt);else stamina=Math.min(100,stamina+16*dt);const v=(crouching?2.6:sprinting?7:4.5)*dt;fwd.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));let dx=0,dz=0;if(keys.KeyW||keys.ArrowUp){dx+=fwd.x*v;dz+=fwd.z*v}if(keys.KeyS||keys.ArrowDown){dx-=fwd.x*v;dz-=fwd.z*v}if(keys.KeyA||keys.ArrowLeft){dx-=right.x*v;dz-=right.z*v}if(keys.KeyD||keys.ArrowRight){dx+=right.x*v;dz+=right.z*v}move(dx,dz);camera.rotation.order="YXZ";camera.rotation.set(pitch,yaw,0);
+ if(running){const crouching=keys.KeyC,sprinting=keys.ShiftLeft&&!crouching&&stamina>0;if(sprinting)stamina=Math.max(0,stamina-24*dt);else stamina=Math.min(100,stamina+16*dt);const v=(crouching?2.6:sprinting?7:4.5)*dt;fwd.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));let dx=0,dz=0;if(keys.KeyW||keys.ArrowUp){dx+=fwd.x*v;dz+=fwd.z*v}if(keys.KeyS||keys.ArrowDown){dx-=fwd.x*v;dz-=fwd.z*v}if(keys.KeyA||keys.ArrowLeft){dx-=right.x*v;dz-=right.z*v}if(keys.KeyD||keys.ArrowRight){dx+=right.x*v;dz+=right.z*v}move(dx,dz);if(!renderer.xr.isPresenting){camera.rotation.order="YXZ";camera.rotation.set(pitch,yaw,0);}
  const isMoving=Math.abs(dx)+Math.abs(dz)>.001;
  const bob=isMoving?Math.sin(clock.elapsedTime*(sprinting?13:9))*.035:0;
  if(!renderer.xr.isPresenting)camera.position.y=(crouching?1.05:1.7)+bob;
