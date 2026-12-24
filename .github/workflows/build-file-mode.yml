@@ -1,0 +1,29 @@
+name: Build direct-file version
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    if: ${{ !contains(github.event.head_commit.message, '[file build]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Bundle the game and Three.js into one classic script
+        run: |
+          npm install --no-save esbuild@0.24.2 three@0.160.0
+          npx esbuild game.js --bundle --format=iife --platform=browser --target=es2020 --minify --outfile=file-game.js
+      - name: Commit direct-file build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add file-game.js
+          if ! git diff --cached --quiet; then
+            git commit -m "Build direct-file game bundle [file build]"
+            git push
+          fi
