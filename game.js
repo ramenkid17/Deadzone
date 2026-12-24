@@ -14,7 +14,8 @@ const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,450); came
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.xr.enabled=true;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xc2d0c5,0x242720,1.05));const sun=new THREE.DirectionalLight(0xd8e3dc,2.2);sun.position.set(-35,55,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=70;sun.shadow.camera.bottom=-210;sun.shadow.camera.near=1;sun.shadow.camera.far=260;sun.shadow.bias=-0.00018;scene.add(sun);
-const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r}), obstacles=[],loot=[],zombies=[],remotes=new Map(),keys={},clock=new THREE.Clock(),loader=new GLTFLoader(),models=[],doors=[];\nlet houseAsset=null;
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r}), obstacles=[],loot=[],zombies=[],remotes=new Map(),keys={},clock=new THREE.Clock(),loader=new GLTFLoader(),models=[],doors=[];
+let houseAsset=null;
 const originalBackground=scene.background,originalFog=scene.fog;
 const grassTexture=createSurfaceTexture("grass");grassTexture.repeat.set(42,42);const asphaltTexture=createSurfaceTexture("asphalt");asphaltTexture.repeat.set(3,58);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshStandardMaterial({color:0xb2b9a8,map:grassTexture,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
