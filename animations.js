@@ -1,16 +1,18 @@
-const bonePattern=/(hip|thigh|upper.?leg|lower.?leg|calf|shin|foot|ankle|upper.?arm|lower.?arm|forearm|shoulder|spine|chest|neck|head)/i;
+const bonePattern=/(hip|thigh|upleg|upper.?leg|leg|calf|shin|foot|ankle|arm|forearm|hand|shoulder|spine|chest|neck|head)/i;
 export function createZombieRig(model) {
   const bones=[];
   model.traverse(object=>{
     if(!object.isBone||!bonePattern.test(object.name))return;
     const name=object.name.toLowerCase();
     let kind="spine";
-    if(/thigh|upper.?leg|hip/.test(name))kind="thigh";
-    else if(/calf|shin|lower.?leg|foot|ankle/.test(name))kind="lowerLeg";
-    else if(/upper.?arm|shoulder/.test(name))kind="upperArm";
-    else if(/forearm|lower.?arm/.test(name))kind="lowerArm";
+    if(/thigh|upleg|upper.?leg|hip/.test(name))kind="thigh";
+    else if(/calf|shin|lower.?leg|leg|foot|ankle/.test(name))kind="lowerLeg";
+    else if(/upper.?arm|arm|shoulder/.test(name))kind="upperArm";
+    else if(/forearm|lower.?arm|hand/.test(name))kind="lowerArm";
     else if(/neck|head/.test(name))kind="head";
-    bones.push({bone:object,kind,base:object.rotation.clone(),side:/left|_l|.l/.test(name)?-1:/right|_r|.r/.test(name)?1:0});
+    const side=name.includes("left")||name.endsWith("_l")||name.endsWith(".l")?-1:
+      name.includes("right")||name.endsWith("_r")||name.endsWith(".r")?1:0;
+    bones.push({bone:object,kind,base:object.rotation.clone(),side});
   });
   return bones;
 }
