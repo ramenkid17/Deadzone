@@ -48,8 +48,8 @@ function prepareModel(root, entry) {
   return root;
 }
 
-export async function addPostApocalypseAssets(scene, obstacles, findSpot) {
-  const loader = new OBJLoader();
+export async function addPostApocalypseAssets(scene, obstacles, findSpot, manager) {
+  const loader = new OBJLoader(manager);
   const loaded = new Map();
   const results = await Promise.all(catalog.map(async entry => {
     try {
