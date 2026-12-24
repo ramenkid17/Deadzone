@@ -1,41 +1,39 @@
-# DEAD ZONE
+# DEAD ZONE — Extraction Survival
 
-A browser-based 3D survival prototype built with Three.js, with desktop controls and experimental WebXR support.
+A browser-based 3D survival prototype using Three.js.
 
-## Project files
+## Current build
+- Randomized neighborhood layout with varied house shapes, colors, roofs, windows, sheds, fences, trees and street clutter.
+- Collision around buildings and trees.
+- Searchable supply crates; collect five supplies to unlock the extraction beacon.
+- Escalating zombie waves, health, ammo, reloads and a simple supplies counter.
+- Experimental PeerJS room connection (one host and one guest); currently synchronizes player positions only.
+- Experimental WebXR entry point.
 
-- `index.html` — page and HUD
-- `game.js` — Three.js scene, controls, rounds, and zombie logic
-- `assets/` — local 3D models (not included in this repository)
+## Run locally
+1. Download the repository.
+2. Add your own licensed model files to the local paths below.
+3. Serve the folder with a local web server; do not use a file:// URL.
+4. Open the server URL in Chrome. Internet is required for Three.js and PeerJS CDN imports.
 
-## Required local assets
+## Local asset paths
+- assets/environment/abandoned_house.glb
+- assets/zombies/zombie_character.glb
+- assets/zombies/zombie_character_2.glb
+- assets/zombies/zombie_character_3.glb
+- assets/zombies/two_headed_zombie.glb
+- Additional optional creature GLBs are loaded when present.
 
-The game expects these files:
-
-```
-assets/environment/abandoned_house.glb
-assets/zombies/zombie_character.glb
-assets/zombies/zombie_character_2.glb
-assets/zombies/zombie_character_3.glb
-assets/zombies/two_headed_zombie.glb
-```
-
-Keep the original model files in your own local project folder. The zombie asset pack restricts redistribution of its raw models, so they are intentionally not committed here.
-
-## Run
-
-1. Download or clone this repository.
-2. Add the required model files to the paths above, using your own licensed copies.
-3. Serve the folder through a local web server; do not open `index.html` with a `file://` URL.
-4. Open the local server address in Chrome.
-
-For VR, use a compatible headset and browser, serve over HTTPS (or localhost where supported), and select **ENTER VR**. WebXR availability depends on the browser and headset.
+The abandoned house asset is CC0. The zombie pack permits use in a project but prohibits redistribution of its raw model files. Keep those models in your own local project folder; they are not committed here.
 
 ## Controls
+- WASD / arrow keys: move
+- Mouse: look
+- Left click: fire
+- Shift: sprint
+- E: search a nearby crate or extract
+- R: reload
+- Esc: release mouse
 
-- Desktop: `WASD` or arrow keys to move, mouse to look, click to fire, `Shift` to sprint, `Esc` to unlock the mouse.
-- VR: left stick to move, right stick to turn, trigger to fire.
-
-## Current status
-
-This is an early playable prototype, not a finished game. Zombie models currently use simple procedural movement; the supplied model pack did not include animation clips. Three.js is loaded from jsDelivr, so an internet connection is required.
+## Known limitations
+This is a prototype, not a finished multiplayer game. Co-op currently shows the other player's position, but zombies, loot, inventory, damage, and extraction are not shared or server-authoritative. The supplied zombie models have no animation clips, so movement is procedural. WebXR controls need more testing.
