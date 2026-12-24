@@ -1,217 +1,41 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-
-const $ = id => document.getElementById(id);
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x89918b);
-scene.fog = new THREE.FogExp2(0x89918b, 0.018);
-const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 500);
-camera.position.set(0, 1.7, 8);
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
-renderer.setSize(innerWidth, innerHeight);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.xr.enabled = true;
-document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xb9c8c1, 0x25251e, 1.15));
-const moon = new THREE.DirectionalLight(0xd8e3df, 2);
-moon.position.set(-30, 50, 20);
-scene.add(moon);
-const warm = new THREE.PointLight(0xffc48a, 24, 30);
-warm.position.set(0, 4, -13);
-scene.add(warm);
-
-const material = color => new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), material(0x353b34));
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.04;
-scene.add(ground);
-const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 180), material(0x252a29));
-road.rotation.x = -Math.PI / 2;
-road.position.set(0, 0, -38);
-scene.add(road);
-
-function box(x, y, z, sx, sy, sz, color) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material(color));
-  mesh.position.set(x, y, z);
-  scene.add(mesh);
-  return mesh;
-}
-for (const side of [-1, 1]) {
-  for (let i = 0; i < 13; i++) {
-    const z = -i * 12 - 8, x = side * (9 + Math.random() * 5), h = 5 + Math.random() * 10;
-    box(x, h / 2, z, 5 + Math.random() * 5, h, 5 + Math.random() * 5, 0x303a35);
-  }
-  for (let i = 0; i < 8; i++) {
-    const z = -8 - i * 19, x = side * 6.3;
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.12, .2, 3, 6), material(0x29231d));
-    trunk.position.set(x, 1.5, z); scene.add(trunk);
-    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(2, 1), material(0x26372c));
-    crown.position.set(x, 4, z); crown.scale.y = 1.3; scene.add(crown);
-  }
-}
-const loader = new GLTFLoader();
-const modelPaths = [
-  "./assets/zombies/zombie_character.glb",
-  "./assets/zombies/zombie_character_2.glb",
-  "./assets/zombies/zombie_character_3.glb",
-  "./assets/zombies/two_headed_zombie.glb"
-];
-const zombieModels = [];
-async function loadAssets() {
-  const jobs = modelPaths.map(async path => {
-    try {
-      const gltf = await loader.loadAsync(path);
-      zombieModels.push(gltf.scene);
-    } catch (error) {
-      console.warn("Could not load optional zombie model:", path, error);
-    }
-  });
-  try {
-    const gltf = await loader.loadAsync("./assets/environment/abandoned_house.glb");
-    const house = gltf.scene;
-    const bounds = new THREE.Box3().setFromObject(house);
-    house.position.set(0, -bounds.min.y, -15);
-    scene.add(house);
-  } catch (error) {
-    console.warn("House model not found. Add it to assets/environment.", error);
-  }
-  await Promise.all(jobs);
-  $("load").textContent = zombieModels.length ? "Models loaded. Ready." : "Ready. Add your licensed zombie models to the assets folder.";
-}
-await loadAssets();
-
-const keys = {};
-let running = false, health = 100, kills = 0, round = 1, remaining = 8;
-let spawnTimer = 1, fireCooldown = 0, yaw = 0, pitch = 0, locked = false;
-const zombies = [], clock = new THREE.Clock();
-const forward = new THREE.Vector3(), right = new THREE.Vector3();
-document.addEventListener("keydown", e => { keys[e.code] = true; });
-document.addEventListener("keyup", e => { keys[e.code] = false; });
-function look(dx, dy) {
-  yaw -= dx * .0022;
-  pitch = THREE.MathUtils.clamp(pitch - dy * .0022, -1.25, 1.25);
-}
-document.addEventListener("pointerlockchange", () => locked = document.pointerLockElement === renderer.domElement);
-document.addEventListener("mousemove", e => { if (locked) look(e.movementX, e.movementY); });
-renderer.domElement.addEventListener("click", () => {
-  if (running && !locked) renderer.domElement.requestPointerLock();
-  else if (running) fire();
-});
-document.addEventListener("mousedown", e => { if (e.button === 0 && running && locked) fire(); });
-
-function makeZombie() {
-  const angle = Math.random() * Math.PI * 2, distance = 20 + Math.random() * 8;
-  const x = camera.position.x + Math.cos(angle) * distance;
-  const z = camera.position.z + Math.sin(angle) * distance;
-  const group = new THREE.Group();
-  if (zombieModels.length) {
-    const model = zombieModels[Math.floor(Math.random() * zombieModels.length)].clone(true);
-    const bounds = new THREE.Box3().setFromObject(model), size = new THREE.Vector3();
-    bounds.getSize(size);
-    model.scale.setScalar(2 / Math.max(size.y, .01));
-    bounds.setFromObject(model);
-    model.position.y = -bounds.min.y;
-    group.add(model);
-  } else {
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(.38, .9, 4, 8), material(0x65735a));
-    body.position.y = .9; group.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), material(0x879078));
-    head.position.y = 1.75; group.add(head);
-  }
-  group.position.set(x, 0, z);
-  scene.add(group);
-  zombies.push({ group, hp: round >= 5 ? 2 : 1, alive: true, speed: .7 + Math.random() * .25 + round * .05, phase: Math.random() * 6 });
-}
-function updateHUD() {
-  $("round").textContent = round;
-  $("kills").textContent = kills;
-  $("health").textContent = Math.max(0, Math.ceil(health));
-  $("left").textContent = zombies.filter(z => z.alive).length + remaining;
-}
-function fire() {
-  if (fireCooldown > 0) return;
-  fireCooldown = .28;
-  const direction = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).normalize();
-  let target = null, closest = 45;
-  for (const zombie of zombies) {
-    if (!zombie.alive) continue;
-    const center = zombie.group.position.clone(); center.y += 1;
-    const delta = center.clone().sub(camera.position);
-    const distance = delta.dot(direction);
-    if (distance < 0 || distance > closest) continue;
-    const nearest = camera.position.clone().addScaledVector(direction, distance);
-    if (nearest.distanceTo(center) < .9) { target = zombie; closest = distance; }
-  }
-  if (target && --target.hp <= 0) {
-    target.alive = false; scene.remove(target.group); kills++;
-    if (remaining === 0 && zombies.every(z => !z.alive)) nextRound();
-  }
-  updateHUD();
-}
-function nextRound() {
-  round++; remaining = round * 4 + 4; spawnTimer = 1.5;
-  $("round").textContent = round;
-}
-function startGame() {
-  health = 100; kills = 0; round = 1; remaining = 8; spawnTimer = 1;
-  for (const z of zombies) scene.remove(z.group);
-  zombies.length = 0;
-  camera.position.set(0, 1.7, 8); yaw = 0; pitch = 0; running = true;
-  $("overlay").style.display = "none"; updateHUD();
-  renderer.domElement.requestPointerLock?.();
-}
-$("start").addEventListener("click", startGame);
-if (navigator.xr) $("vrStart").style.display = "block";
-$("vrStart").addEventListener("click", async () => {
-  try {
-    const supported = await navigator.xr?.isSessionSupported("immersive-vr");
-    if (!supported) { $("load").textContent = "VR is not supported by this browser/headset."; return; }
-    running = true; $("overlay").style.display = "none";
-    const session = await navigator.xr.requestSession("immersive-vr", { optionalFeatures: ["local-floor"] });
-    await renderer.xr.setSession(session);
-    session.addEventListener("end", () => { running = false; });
-  } catch (error) { $("load").textContent = "Could not start VR: " + error.message; }
-});
-for (let i = 0; i < 2; i++) {
-  const controller = renderer.xr.getController(i);
-  controller.addEventListener("select", fire);
-  scene.add(controller);
-}
-function animate() {
-  const dt = Math.min(clock.getDelta(), .04);
-  fireCooldown = Math.max(0, fireCooldown - dt);
-  if (running) {
-    const speed = (keys.ShiftLeft ? 7 : 4.4) * dt;
-    forward.set(-Math.sin(yaw), 0, -Math.cos(yaw));
-    right.set(Math.cos(yaw), 0, -Math.sin(yaw));
-    if (keys.KeyW || keys.ArrowUp) camera.position.addScaledVector(forward, speed);
-    if (keys.KeyS || keys.ArrowDown) camera.position.addScaledVector(forward, -speed);
-    if (keys.KeyA || keys.ArrowLeft) camera.position.addScaledVector(right, -speed);
-    if (keys.KeyD || keys.ArrowRight) camera.position.addScaledVector(right, speed);
-    camera.rotation.order = "YXZ"; camera.rotation.set(pitch, yaw, 0);
-    camera.position.x = THREE.MathUtils.clamp(camera.position.x, -10, 10);
-    camera.position.z = THREE.MathUtils.clamp(camera.position.z, -105, 12);
-    spawnTimer -= dt;
-    if (remaining > 0 && spawnTimer <= 0) { makeZombie(); remaining--; spawnTimer = Math.max(.65, 2.3 - round * .07); }
-    for (const z of zombies) {
-      if (!z.alive) continue;
-      const p = z.group.position;
-      const to = new THREE.Vector3(camera.position.x, 0, camera.position.z).sub(p);
-      const distance = to.length();
-      if (distance > 1.35) { to.normalize(); p.addScaledVector(to, z.speed * dt); z.group.rotation.y = Math.atan2(to.x, to.z); }
-      else { health -= 8 * dt; if (health <= 0) { health = 0; running = false; document.exitPointerLock?.(); $("overlay").style.display = "flex"; $("start").textContent = "TRY AGAIN"; $("load").textContent = "You reached round " + round + ". Eliminated " + kills + "."; } }
-      z.phase += dt * 5; z.group.position.y = Math.abs(Math.sin(z.phase)) * .035;
-    }
-    if (remaining === 0 && zombies.every(z => !z.alive) && zombies.length) nextRound();
-    updateHUD();
-  }
-  renderer.render(scene, camera);
-}
-renderer.setAnimationLoop(animate);
-addEventListener("resize", () => {
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
+const $=id=>document.getElementById(id), scene=new THREE.Scene();
+scene.background=new THREE.Color(0x77837c); scene.fog=new THREE.FogExp2(0x77837c,.009);
+const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,450); camera.position.set(0,1.7,12);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.xr.enabled=true;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc2d0c5,0x242720,1.3));const sun=new THREE.DirectionalLight(0xd8e3dc,2);sun.position.set(-35,55,20);scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r}), obstacles=[],loot=[],zombies=[],remotes=new Map(),keys={},clock=new THREE.Clock(),loader=new GLTFLoader(),models=[];
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),mat(0x343a32));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;scene.add(ground);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(12,240),mat(0x252a29));road.rotation.x=-Math.PI/2;road.position.set(0,-.04,-90);scene.add(road);
+const box=(x,y,z,w,h,d,c,solid=true)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));o.position.set(x,y,z);scene.add(o);if(solid)obstacles.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});return o};
+const blocked=(x,z,r=.4)=>obstacles.some(o=>x+r>o.minX&&x-r<o.maxX&&z+r>o.minZ&&z-r<o.maxZ);
+function house(x,z,i){const w=7+Math.random()*4,d=7+Math.random()*4,h=3.5+Math.random()*1.5,colors=[0x77776b,0x625e55,0x7c6654,0x58665e,0x777d78,0x554f49];box(x,h/2,z,w,h,d,colors[i%6]);const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.78,1.7,4),mat([0x302d2a,0x45413a,0x343b36][i%3]));roof.position.set(x,h+.7,z);roof.rotation.y=Math.PI/4;scene.add(roof);const front=z+d/2+.07;box(x-1.5,1,front,.9,2,.12,0x30251e,false);for(const side of [-1,1]){const wx=x+side*2;box(wx,2.1,front,1.2,1.05,.12,0x202c2b,false);if(Math.random()>.25)box(wx,2.1,front+.1,1.3,.12,.08,0x493c30,false)}if(i%2===0)box(x+w*.72,1,z-d*.25,2.3,2,3,0x4b5149);if(Math.random()>.45)for(let n=-2;n<=2;n++)box(x+n*1.25,.5,front+3,.1,1,.1,0x4a473e,false)}
+function clearSpot(){for(let n=0;n<100;n++){const x=(Math.random()-.5)*75,z=-8-Math.random()*175;if(!blocked(x,z,1.5))return{x,z}}return{x:0,z:-40}}
+function crate(x,z){const g=new THREE.Group(),c=mat(0x826a43);const a=new THREE.Mesh(new THREE.BoxGeometry(.9,.7,.8),c);a.position.y=.38;g.add(a);const stripe=new THREE.Mesh(new THREE.BoxGeometry(.95,.1,.84),mat(0xb5a16e));stripe.position.y=.5;g.add(stripe);const l=new THREE.PointLight(0xd5b477,1.4,4);l.position.y=1;g.add(l);g.position.set(x,0,z);scene.add(g);loot.push({g,used:false})}
+for(let z=-14,i=0;z>-185;z-=23+Math.random()*8)for(const s of [-1,1])house(s*(13+Math.random()*7),z+(Math.random()-.5)*7,i++);
+for(let i=0;i<25;i++){const p=clearSpot();if(Math.random()<.65){const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,2.8,6),mat(0x30281f));t.position.set(p.x,1.4,p.z);scene.add(t);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7,1),mat(0x2d3c31));crown.position.set(p.x,3.3,p.z);scene.add(crown);obstacles.push({minX:p.x-.7,maxX:p.x+.7,minZ:p.z-.7,maxZ:p.z+.7})}else box(p.x,.5,p.z,1.6,1,.8,0x3e4541,false)}
+for(let i=0;i<16;i++){const p=clearSpot();crate(p.x,p.z)}
+const pad=new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.5,.18,32),mat(0x3b5144));pad.position.set(0,.02,-198);scene.add(pad);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,12,12),new THREE.MeshBasicMaterial({color:0xa7c68d,transparent:true,opacity:.25}));beam.position.set(0,6,-198);scene.add(beam);
+const modelPaths=["zombie_character.glb","zombie_character_2.glb","zombie_character_3.glb","two_headed_zombie.glb","three_headed_zombie.glb","zombie_in_suit.glb","horror_creature.glb","demon_creature.glb","mummy.glb","bone_crawler_creature.glb","skeletal_spider.glb"];
+await Promise.all(modelPaths.map(async n=>{try{models.push((await loader.loadAsync("./assets/zombies/"+n)).scene)}catch{}}));
+try{const h=(await loader.loadAsync("./assets/environment/abandoned_house.glb")).scene;for(const p of [{x:-31,z:-54,s:1,r:0},{x:34,z:-111,s:.82,r:Math.PI/2},{x:-29,z:-157,s:1.12,r:-Math.PI/2}]){const m=h.clone(true);m.scale.setScalar(p.s);m.rotation.y=p.r;const b=new THREE.Box3().setFromObject(m);m.position.set(p.x,-b.min.y,p.z);scene.add(m);obstacles.push({minX:p.x-7*p.s,maxX:p.x+7*p.s,minZ:p.z-7*p.s,maxZ:p.z+7*p.s})}}catch{}
+$("load").textContent="World ready · "+models.length+" creature models loaded";
+let running=false,health=100,kills=0,round=1,remaining=9,spawn=1,ammo=12,reserve=60,supplies=0,openExit=false,yaw=0,pitch=0,locked=false,fireWait=0,peer=null,conn=null,room="",host=false,net=0;
+const fwd=new THREE.Vector3(),right=new THREE.Vector3();
+function hud(){$("round").textContent=round;$("kills").textContent=kills;$("health").textContent=Math.ceil(health);$("left").textContent=zombies.filter(z=>z.alive).length+remaining;$("supplies").textContent=supplies+" / 5";$("ammo").textContent=ammo+" / "+reserve;$("objectiveText").textContent=openExit?"Extraction open — reach the green beacon":"Find 5 supply crates ("+supplies+"/5)";$("roomStatus").textContent=room?"CO-OP "+room:"SOLO SESSION"}
+function overlay(t,d){running=false;$("overlay").style.display="flex";$("overlay").querySelector("h1").innerHTML=t.replace(" ","<br>");$("overlay").querySelector("p").textContent=d;$("start").textContent="PLAY AGAIN";document.exitPointerLock?.()}
+function start(){health=100;kills=0;round=1;remaining=9;spawn=1;ammo=12;reserve=60;supplies=0;openExit=false;for(const z of zombies)scene.remove(z.g);zombies.length=0;for(const l of loot)if(l.used){}camera.position.set(0,1.7,12);yaw=0;pitch=0;running=true;$("overlay").style.display="none";hud();renderer.domElement.requestPointerLock?.()}
+function zombie(){const a=Math.random()*Math.PI*2,d=22+Math.random()*14,x=THREE.MathUtils.clamp(camera.position.x+Math.cos(a)*d,-105,105),z=THREE.MathUtils.clamp(camera.position.z+Math.sin(a)*d,-205,18),g=new THREE.Group();if(models.length){const m=models[Math.floor(Math.random()*models.length)].clone(true),b=new THREE.Box3().setFromObject(m),s=new THREE.Vector3();b.getSize(s);m.scale.setScalar(2/Math.max(s.y,.01));const b2=new THREE.Box3().setFromObject(m);m.position.y=-b2.min.y;g.add(m)}else{const b=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.9,4,8),mat(0x65735a));b.position.y=1;g.add(b)}g.position.set(x,0,z);scene.add(g);zombies.push({g,hp:round>3?2:1,speed:.8+Math.random()*.35+round*.04,alive:true,attack:0,phase:Math.random()*6})}
+function fire(){if(!running||fireWait>0||ammo<=0)return;ammo--;fireWait=.25;const dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);let hit=null,best=40;for(const z of zombies){if(!z.alive)continue;const c=z.g.position.clone();c.y+=1;const v=c.clone().sub(camera.position),d=v.dot(dir);if(d>0&&d<best&&camera.position.clone().addScaledVector(dir,d).distanceTo(c)<1.1){hit=z;best=d}}if(hit&&--hit.hp<=0){hit.alive=false;scene.remove(hit.g);kills++;if(Math.random()<.4){const p=hit.g.position;crate(p.x,p.z)}}hud()}
+function use(){let found=null,dist=2.8;for(const l of loot)if(!l.used){const d=l.g.position.distanceTo(camera.position);if(d<dist){found=l;dist=d}}if(found){found.used=true;scene.remove(found.g);supplies++;if(supplies>=5)openExit=true}else if(openExit&&camera.position.distanceTo(new THREE.Vector3(0,0,-198))<5){overlay("EXTRACTION COMPLETE","You escaped with "+supplies+" supplies and "+kills+" eliminations.")}hud()}
+function move(dx,dz){let x=camera.position.x+dx,z=camera.position.z+dz;if(Math.abs(x)<118&&!blocked(x,camera.position.z))camera.position.x=x;if(z<20&&z>-218&&!blocked(camera.position.x,z))camera.position.z=z}
+function remote(data){let r=remotes.get(data.id);if(!r){const m=new THREE.Mesh(new THREE.CapsuleGeometry(.35,.85,4,8),mat(0x526d8a));m.position.y=1;scene.add(m);r={m};remotes.set(data.id,r)}r.m.position.set(data.x,0,data.z);r.m.rotation.y=data.yaw}
+async function multiplayer(mode){try{const {default:Peer}=await import("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm");host=mode==="HOST";room=host?Math.random().toString(36).slice(2,7).toUpperCase():$("roomCode").value.trim().toUpperCase();if(!room){$("load").textContent="Enter your friend's room code.";return}peer=new Peer(host?"deadzone-"+room.toLowerCase():undefined);peer.on("open",()=>{if(host){$("roomCode").value=room;$("load").textContent="Room code: "+room+" — share it with your friend."}else{conn=peer.connect("deadzone-"+room.toLowerCase(),{reliable:true});wire(conn)}});peer.on("connection",c=>{if(host){conn=c;wire(c)}});peer.on("error",e=>$("load").textContent="Connection error: "+e.message)}catch(e){$("load").textContent="Could not connect. Check internet and try again."}}
+function wire(c){c.on("open",()=>{ $("load").textContent="Connected. Starting co-op.";start()});c.on("data",d=>{if(d.type==="p")remote(d)});c.on("close",()=>$("roomStatus").textContent="PARTNER LEFT")}
+document.addEventListener("keydown",e=>{keys[e.code]=true;if(e.code==="KeyE"&&!e.repeat)use();if(e.code==="KeyR"&&!e.repeat&&ammo<12&&reserve){const n=Math.min(12-ammo,reserve);ammo+=n;reserve-=n;hud()}});document.addEventListener("keyup",e=>keys[e.code]=false);document.addEventListener("pointerlockchange",()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener("mousemove",e=>{if(locked){yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0022,-1.25,1.25)}});renderer.domElement.addEventListener("click",()=>{if(running&&!locked)renderer.domElement.requestPointerLock?.();else fire()});document.addEventListener("mousedown",e=>{if(e.button===0&&running&&locked)fire()});
+$("start").onclick=()=>{room="";start()};$("host").onclick=()=>multiplayer("HOST");$("join").onclick=()=>multiplayer("JOIN");if(navigator.xr)$("vrStart").style.display="block";$("vrStart").onclick=async()=>{try{if(!await navigator.xr?.isSessionSupported("immersive-vr"))throw Error("VR unavailable");start();const s=await navigator.xr.requestSession("immersive-vr",{optionalFeatures:["local-floor"]});await renderer.xr.setSession(s)}catch(e){$("load").textContent=e.message}};
+for(let i=0;i<2;i++){const c=renderer.xr.getController(i);c.addEventListener("select",fire);scene.add(c)}
+function animate(){const dt=Math.min(clock.getDelta(),.05);fireWait=Math.max(0,fireWait-dt);if(running){const v=(keys.ShiftLeft?7:4.5)*dt;fwd.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));let dx=0,dz=0;if(keys.KeyW||keys.ArrowUp){dx+=fwd.x*v;dz+=fwd.z*v}if(keys.KeyS||keys.ArrowDown){dx-=fwd.x*v;dz-=fwd.z*v}if(keys.KeyA||keys.ArrowLeft){dx-=right.x*v;dz-=right.z*v}if(keys.KeyD||keys.ArrowRight){dx+=right.x*v;dz+=right.z*v}move(dx,dz);camera.rotation.order="YXZ";camera.rotation.set(pitch,yaw,0);spawn-=dt;if(remaining>0&&spawn<=0){zombie();remaining--;spawn=Math.max(.65,2-round*.05)}for(const z of zombies)if(z.alive){const p=z.g.position,t=new THREE.Vector3(camera.position.x,0,camera.position.z).sub(p),d=t.length();if(d>1.35){t.normalize();const nx=p.x+t.x*z.speed*dt,nz=p.z+t.z*z.speed*dt;if(!blocked(nx,nz,.35)){p.x=nx;p.z=nz}}else{z.attack-=dt;if(z.attack<=0){health=Math.max(0,health-7);z.attack=.75;if(!health)overlay("YOU WERE OVERRUN","Wave "+round+" · "+kills+" eliminations · "+supplies+" supplies.")}}z.phase+=dt*5;z.g.position.y=Math.abs(Math.sin(z.phase))*.035}if(remaining===0&&zombies.every(z=>!z.alive)&&zombies.length){round++;remaining=round*4+5;spawn=2}const near=loot.some(l=>!l.used&&l.g.position.distanceTo(camera.position)<2.8),exit=openExit&&camera.position.distanceTo(new THREE.Vector3(0,0,-198))<5;$("prompt").style.display=near||exit?"block":"none";$("prompt").textContent=near?"[E] SEARCH SUPPLY CRATE":exit?"[E] EXTRACT":"";net+=dt;if(net>.12&&conn?.open){conn.send({type:"p",id:host?"host":"guest",x:camera.position.x,z:camera.position.z,yaw});net=0}hud()}renderer.render(scene,camera)}renderer.setAnimationLoop(animate);
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});hud();
