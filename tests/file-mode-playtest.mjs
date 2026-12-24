@@ -7,7 +7,7 @@ const errors=[];
 page.on("pageerror",e=>errors.push(e.message));
 page.on("console",m=>{if(m.type()==="error")errors.push(m.text())});
 try {
- await page.goto(pathToFileURL(path.resolve("file-mode.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+ await page.goto(pathToFileURL(path.resolve("index.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
  await page.locator("#load").waitFor({state:"visible",timeout:60000});
  await page.waitForFunction(()=>document.querySelector("#load")?.textContent?.includes("World ready"),{timeout:120000});
  const status=await page.locator("#load").textContent();
@@ -18,6 +18,9 @@ try {
  if(meaningfulErrors.length) throw new Error("Browser errors: "+meaningfulErrors.join(" | "));
  console.log("PASS: direct-file build loaded all zombie and OBJ assets.");
  await page.locator("#start").click();
- await page.waitForTimeout(3500);
+ await page.waitForTimeout(4500);
+ const debug=await page.evaluate(()=>window.__DEADZONE_DEBUG?.());
+ console.log("IN-GAME MODEL COUNTS:",JSON.stringify(debug));
+ if(!debug || debug.loadedModels!==12 || debug.modelBackedZombies<1) throw new Error("A real uploaded zombie model did not spawn: "+JSON.stringify(debug));
  await page.screenshot({path:"deadzone-file-mode.png",fullPage:true});
 } finally { await browser.close(); }
