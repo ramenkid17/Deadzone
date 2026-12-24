@@ -21,5 +21,5 @@ for (const file of files.sort()) {
   total += data.length;
   assets["./"+file] = "data:"+(mime[ext]||"application/octet-stream")+";base64,"+data.toString("base64");
 }
-fs.writeFileSync("file-assets.js", "window.DEADZONE_FILE_ASSETS = "+JSON.stringify(assets)+";\\n");
+fs.writeFileSync("file-assets.js", "window.DEADZONE_FILE_ASSETS = "+JSON.stringify(assets)+";\n");
 console.log("Embedded "+files.length+" game assets ("+(total/1024/1024).toFixed(1)+" MB source data).");
