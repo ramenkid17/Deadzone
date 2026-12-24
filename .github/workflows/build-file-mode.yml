@@ -14,16 +14,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Bundle the game and Three.js into one classic script
+      - name: Bundle all supplied 3D models and game code
         run: |
           npm install --no-save esbuild@0.24.2 three@0.160.0
+          node scripts/build-file-assets.mjs
           npx esbuild game.js --bundle --format=iife --platform=browser --target=es2020 --minify --outfile=file-game.js
       - name: Commit direct-file build
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add file-game.js
+          git add file-game.js file-assets.js
           if ! git diff --cached --quiet; then
-            git commit -m "Build direct-file game bundle [file build]"
+            git commit -m "Build direct-file game with supplied 3D assets [file build]"
             git push
           fi
