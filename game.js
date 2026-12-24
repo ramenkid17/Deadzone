@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createAtmosphere, updateAtmosphere } from "./effects.js";
 import { animateZombie, animateLoot, createZombieRig } from "./animations.js";
 import { createSurfaceTexture } from "./visuals.js";
+import { addHouseDetails } from "./house-details.js";
 import { drawMinimap } from "./map.js";
 import { positionMRLoot, setMRLootMarkers } from "./mr.js";
 import { startHorrorAudio, stopHorrorAudio, horrorAudioActive } from "./horror-audio.js";
@@ -120,6 +121,7 @@ function house(x,z,i){
   for(let n=0;n<Math.floor(span);n++)box(x-span/2+n, .55,fenceZ,.12,1.1,.12,0x51483d,false);
   box(x,.95,fenceZ,span, .12,.12,0x51483d,false);
  }
+ addHouseDetails(scene,x,z,w,h,d,front,doorX,color,i);
 }function clearSpot(){for(let n=0;n<100;n++){const x=(Math.random()-.5)*75,z=-8-Math.random()*175;if(!blocked(x,z,1.5))return{x,z}}return{x:0,z:-40}}
 function crate(x,z,type){
  const kind=type||(Math.random()<.72?"supply":Math.random()<.6?"ammo":"med");
