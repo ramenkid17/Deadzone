@@ -3,7 +3,7 @@
 A browser-based 3D survival prototype using Three.js.
 
 ## Current build
-- Randomized neighborhood layout. When the local abandoned-house GLB is installed, detailed weathered houses are placed with randomized missing props and ivy; otherwise the procedural fallback is used.
+- Randomized neighborhood layout. Detailed weathered GLB houses are used when the optional local abandoned-house model is installed; otherwise the procedural fallback now adds layered siding, window frames and boards, door trim, gutters, downspouts, porch details, and varied fence damage.
 - Enterable houses with hinged doors, walkable interiors, varied furniture layouts, and occasional interior lights.
 - Collision around building walls, furniture, doors, cars, and trees.
 - Searchable supply, ammunition, and medical caches; collect five supply crates to unlock the extraction beacon.
@@ -44,3 +44,7 @@ The abandoned house asset is CC0. The zombie pack permits use in a project but p
 
 ## Known limitations
 This is a prototype, not a finished multiplayer game. Co-op currently shows the other player's position, but zombies, loot, inventory, damage, and extraction are not shared or server-authoritative. The supplied zombie models have rigs but no animation clips, so their movement is procedural. If a future model includes clips, AnimationMixer controls the skeleton without being overwritten by the procedural fallback. WebXR controls need more testing. MR passthrough depends on the headset browser exposing WebXR `immersive-ar`; the Quest 3S hardware supports color passthrough, but this browser prototype cannot force camera passthrough when the browser does not expose that session mode. The In MR, press either controller trigger while close to a marked cache to collect it; otherwise the trigger fires. MR mode is an early room-scale prototype, not a finished spatial-mapping or room-mesh system: it does not detect furniture, walls, floors, or safe boundaries, and it cannot anchor loot to scanned room surfaces. Supply placement assumes a reasonably level floor in front of the player. Test in a clear play area and keep real walkways unobstructed.
+
+## Current asset status
+
+The CC0 animated zombie model is committed in `assets/zombies/cc0_zombie.glb`. The abandoned-house GLB is **not** committed because the uploaded archive was not available in the current build workspace; add the optimized model as `assets/environment/abandoned_house.glb` to enable the high-detail building variant. Until then, the improved procedural houses are used automatically. The optional supplied zombie pack remains local-only because its license does not allow raw-file redistribution.
