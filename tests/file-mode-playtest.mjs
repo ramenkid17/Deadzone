@@ -13,7 +13,7 @@ try {
  const status=await page.locator("#load").textContent();
  console.log("DIRECT FILE STATUS:",status);
  if(!/12 creature models/.test(status||"")) throw new Error("Expected all 12 uploaded zombie models, got: "+status);
- if(!/48 world assets/.test(status||"")) throw new Error("Expected the supplied OBJ props/environment models to be placed, got: "+status);
+ if(!/49 world assets/.test(status||"")) throw new Error("Expected the supplied OBJ props/environment models to be placed, got: "+status);
  const meaningfulErrors=errors.filter(e=>!e.includes("ERR_FILE_NOT_FOUND"));
  if(meaningfulErrors.length) throw new Error("Browser errors: "+meaningfulErrors.join(" | "));
  console.log("PASS: direct-file build loaded all zombie and OBJ assets.");
@@ -23,6 +23,6 @@ try {
  await page.waitForTimeout(4500);
  const debug=await page.evaluate(()=>window.__DEADZONE_DEBUG?.());
  console.log("IN-GAME MODEL COUNTS:",JSON.stringify(debug));
- if(!debug || debug.loadedModels!==12 || debug.modelBackedZombies<1) throw new Error("No uploaded zombie model was spawned: "+JSON.stringify(debug));
+ if(!debug || debug.loadedModels!==12 || debug.modelBackedZombies<1 || debug.worldProps!==49) throw new Error("No uploaded zombie model was spawned: "+JSON.stringify(debug));
  await page.screenshot({path:"deadzone-file-mode.png",fullPage:true});
 } finally { await browser.close(); }
