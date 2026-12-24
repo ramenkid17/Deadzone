@@ -29,3 +29,8 @@ The game can also load these optional local GLB files from the separate supplied
 The supplied zombie pack says its models may be used in games but the raw model files may not be redistributed. Keep them in a private/local project unless the creator confirms public hosting in a browser game is allowed. The models have rigs but no animation clips; the game supplies procedural movement.
 
 The supplied pack contains more detailed models, but its license prohibits redistributing the raw files. Keep those models in a private/local project unless the creator confirms public hosting is allowed. The CC0 zombie included in this repository remains available as the public fallback.
+
+
+## Fallback environment
+
+If the optional abandoned-house GLB is not present, `house-details.js` adds exterior siding, corner boards, window surrounds, occasional storm boards, door trim, guttering, downspouts, porch lighting, and varied fence sections to the procedural buildings. This is a lightweight fallback, not a replacement for a scanned or artist-made building asset.
