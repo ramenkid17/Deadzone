@@ -11,7 +11,7 @@ const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,450); came
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.xr.enabled=true;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xc2d0c5,0x242720,1.05));const sun=new THREE.DirectionalLight(0xd8e3dc,2.2);sun.position.set(-35,55,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=70;sun.shadow.camera.bottom=-210;sun.shadow.camera.near=1;sun.shadow.camera.far=260;sun.shadow.bias=-0.00018;scene.add(sun);
-const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r}), obstacles=[],loot=[],zombies=[],remotes=new Map(),keys={},clock=new THREE.Clock(),loader=new GLTFLoader(),models=[];
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r}), obstacles=[],loot=[],zombies=[],remotes=new Map(),keys={},clock=new THREE.Clock(),loader=new GLTFLoader(),models=[],doors=[];
 const grassTexture=createSurfaceTexture("grass");grassTexture.repeat.set(42,42);const asphaltTexture=createSurfaceTexture("asphalt");asphaltTexture.repeat.set(3,58);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshStandardMaterial({color:0xb2b9a8,map:grassTexture,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
 const road=new THREE.Mesh(new THREE.PlaneGeometry(12,240),new THREE.MeshStandardMaterial({color:0x777b78,map:asphaltTexture,roughness:.96}));road.rotation.x=-Math.PI/2;road.position.set(0,-.04,-90);road.receiveShadow=true;scene.add(road);
@@ -24,7 +24,14 @@ function house(x,z,i){
  const w=7+Math.random()*4,d=7+Math.random()*4,h=3.5+Math.random()*1.5;
  const colors=[0x77776b,0x625e55,0x7c6654,0x58665e,0x777d78,0x554f49],roofColors=[0x302d2a,0x45413a,0x343b36];
  const color=colors[i%colors.length],front=z+d/2+.07,style=i%5;
- box(x,h/2,z,w,h,d,color);
+ // Separate walls leave a walkable doorway into each house.
+ box(x,.12,z,w,.24,d,color,false);
+ box(x-w/2+.13,h/2,z,.26,h,d,color);
+ box(x+w/2-.13,h/2,z,.26,h,d,color);
+ box(x,h/2,z-d/2+.13,w,h,.26,color);
+ const doorX=x-1.5,doorWidth=1.18,frontWallWidth=(w-doorWidth)/2;
+ box(x-w/2+frontWallWidth/2,h/2,front,frontWallWidth,h,.26,color);
+ box(x+w/2-frontWallWidth/2,h/2,front,frontWallWidth,h,.26,color);
  if(style===0||style===3){
   const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.78,1.7,4),mat(roofColors[i%3]));
   roof.position.set(x,h+.7,z);roof.rotation.y=Math.PI/4;scene.add(roof);
@@ -53,8 +60,23 @@ function house(x,z,i){
   const chimney=new THREE.Mesh(new THREE.BoxGeometry(.8,2,.8),mat(0x51443a));
   chimney.castShadow=true;chimney.receiveShadow=true;chimney.position.set(x+w*.28,h+1,z-d*.22);scene.add(chimney);
  }
- box(x-1.5,1,front,.9,2,.12,0x30251e,false);
- const doorFrame=box(x-1.5,1,front+.08,1.04,2.12,.08,0x40362d,false);
+ // Hinged door with collision that disappears while it is open.
+ const hinge=new THREE.Group();
+ hinge.position.set(doorX-doorWidth/2,0,front+.13);
+ const panel=new THREE.Mesh(new THREE.BoxGeometry(doorWidth,2,.11),mat(0x30251e,.82));
+ panel.position.set(doorWidth/2,1,0);panel.castShadow=true;panel.receiveShadow=true;hinge.add(panel);
+ const knob=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),mat(0xb39a69,.35));
+ knob.position.set(doorWidth-.13,1,.08);hinge.add(knob);scene.add(hinge);
+ const doorBlock={minX:doorX-doorWidth/2,maxX:doorX+doorWidth/2,minZ:front-.12,maxZ:front+.25};
+ obstacles.push(doorBlock);doors.push({hinge,block:doorBlock,open:false,x:doorX,z:front});
+ const doorFrame=box(doorX,1,front+.08,doorWidth+.18,2.12,.08,0x40362d,false);
+ // Furniture varies by house to make interiors feel less repetitive.
+ const roomStyle=i%4;
+ if(roomStyle===0){box(x+1.25,.48,z-.7,2.1,.18,1.1,0x51483d);box(x+1.25,.9,z-.7,.12,.75,.12,0x51483d);box(x-1.1,.55,z-1.8,1.6,1.1,.75,0x4b514b)}
+ else if(roomStyle===1){box(x+1.2,.55,z-1.4,1.8,1.1,.65,0x51483d);box(x-1.2,.42,z-.6,1.5,.18,.9,0x5a4939)}
+ else if(roomStyle===2){box(x+1.3,.55,z-1.5,1.1,1.1,.65,0x494d48);box(x-1.1,.38,z-1.1,1.7,.16,.8,0x51483d)}
+ else{box(x+1.2,.55,z-1.5,1.8,1.1,.7,0x4a4b43);box(x-1.15,.4,z-1.2,1.5,.18,.8,0x5a4939)}
+ if(Math.random()>.48)crate(x+(Math.random()-.5)*2.4,z-2.25);
  for(const side of [-1,1]){
   const wx=x+side*2;
   const pane=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.05,.12),new THREE.MeshStandardMaterial({color:0x172321,roughness:.25,metalness:.12,emissive:0x263b32,emissiveIntensity:.22}));pane.position.set(wx,2.1,front);pane.castShadow=false;scene.add(pane);
@@ -83,7 +105,20 @@ function overlay(t,d){running=false;$("overlay").style.display="flex";$("overlay
 function start(){health=100;kills=0;round=1;remaining=9;spawn=1;ammo=12;reserve=60;supplies=0;openExit=false;for(const z of zombies)scene.remove(z.g);zombies.length=0;for(const l of loot){l.used=false;scene.add(l.g)}camera.position.set(0,1.7,12);yaw=0;pitch=0;running=true;$("overlay").style.display="none";hud();renderer.domElement.requestPointerLock?.()}
 function zombie(){const a=Math.random()*Math.PI*2,d=22+Math.random()*14,x=THREE.MathUtils.clamp(camera.position.x+Math.cos(a)*d,-105,105),z=THREE.MathUtils.clamp(camera.position.z+Math.sin(a)*d,-205,18),g=new THREE.Group();let rig=null,mixer=null;if(models.length){const asset=models[Math.floor(Math.random()*models.length)],m=cloneSkeleton(asset.scene),b=new THREE.Box3().setFromObject(m),s=new THREE.Vector3();b.getSize(s);m.scale.setScalar(2/Math.max(s.y,.01));const b2=new THREE.Box3().setFromObject(m);m.position.y=-b2.min.y;g.add(m);rig=createZombieRig(m);if(asset.animations.length){mixer=new THREE.AnimationMixer(m);const clip=asset.animations.find(c=>/walk|run|move/i.test(c.name))||asset.animations[0];mixer.clipAction(clip).play()}}else{const b=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.9,4,8),mat(0x65735a));b.position.y=1;g.add(b)}g.position.set(x,0,z);scene.add(g);zombies.push({g,rig,mixer,hp:round>3?2:1,speed:.8+Math.random()*.35+round*.04,alive:true,attack:0,phase:Math.random()*6})}
 function fire(){if(!running||fireWait>0||ammo<=0)return;ammo--;fireWait=.25;const dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);let hit=null,best=40;for(const z of zombies){if(!z.alive)continue;const c=z.g.position.clone();c.y+=1;const v=c.clone().sub(camera.position),d=v.dot(dir);if(d>0&&d<best&&camera.position.clone().addScaledVector(dir,d).distanceTo(c)<1.1){hit=z;best=d}}if(hit&&--hit.hp<=0){hit.alive=false;scene.remove(hit.g);kills++;if(Math.random()<.4){const p=hit.g.position;crate(p.x,p.z)}}hud()}
-function use(){let found=null,dist=2.8;for(const l of loot)if(!l.used){const d=l.g.position.distanceTo(camera.position);if(d<dist){found=l;dist=d}}if(found){found.used=true;scene.remove(found.g);supplies++;if(supplies>=5)openExit=true}else if(openExit&&camera.position.distanceTo(new THREE.Vector3(0,0,-198))<5){overlay("EXTRACTION COMPLETE","You escaped with "+supplies+" supplies and "+kills+" eliminations.")}hud()}
+function use(){
+ let nearestDoor=null,doorDist=3.1;
+ for(const d of doors){const n=new THREE.Vector3(d.x,1,d.z).distanceTo(camera.position);if(n<doorDist){nearestDoor=d;doorDist=n}}
+ if(nearestDoor){
+  nearestDoor.open=!nearestDoor.open;
+  if(nearestDoor.open){const idx=obstacles.indexOf(nearestDoor.block);if(idx>=0)obstacles.splice(idx,1);nearestDoor.hinge.rotation.y=-Math.PI/2}
+  else{obstacles.push(nearestDoor.block);nearestDoor.hinge.rotation.y=0}
+  hud();return;
+ }
+ let found=null,dist=2.8;for(const l of loot)if(!l.used){const d=l.g.position.distanceTo(camera.position);if(d<dist){found=l;dist=d}}
+ if(found){found.used=true;scene.remove(found.g);supplies++;if(supplies>=5)openExit=true}
+ else if(openExit&&camera.position.distanceTo(new THREE.Vector3(0,0,-198))<5){overlay("EXTRACTION COMPLETE","You escaped with "+supplies+" supplies and "+kills+" eliminations.")}
+ hud()
+}
 function move(dx,dz){let x=camera.position.x+dx,z=camera.position.z+dz;if(Math.abs(x)<118&&!blocked(x,camera.position.z))camera.position.x=x;if(z<20&&z>-218&&!blocked(camera.position.x,z))camera.position.z=z}
 function remote(data){let r=remotes.get(data.id);if(!r){const m=new THREE.Mesh(new THREE.CapsuleGeometry(.35,.85,4,8),mat(0x526d8a));m.position.y=1;scene.add(m);r={m};remotes.set(data.id,r)}r.m.position.set(data.x,0,data.z);r.m.rotation.y=data.yaw}
 async function multiplayer(mode){try{const {default:Peer}=await import("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm");host=mode==="HOST";room=host?Math.random().toString(36).slice(2,7).toUpperCase():$("roomCode").value.trim().toUpperCase();if(!room){$("load").textContent="Enter your friend's room code.";return}peer=new Peer(host?"deadzone-"+room.toLowerCase():undefined);peer.on("open",()=>{if(host){$("roomCode").value=room;$("load").textContent="Room code: "+room+" — share it with your friend."}else{conn=peer.connect("deadzone-"+room.toLowerCase(),{reliable:true});wire(conn)}});peer.on("connection",c=>{if(host){conn=c;wire(c)}});peer.on("error",e=>$("load").textContent="Connection error: "+e.message)}catch(e){$("load").textContent="Could not connect. Check internet and try again."}}
@@ -102,5 +137,5 @@ function animate(){
  const targetFov=keys.ShiftLeft?81:76;
  camera.fov+= (targetFov-camera.fov)*Math.min(1,dt*5);
  camera.updateProjectionMatrix();
- spawn-=dt;if(remaining>0&&spawn<=0){zombie();remaining--;spawn=Math.max(.65,2-round*.05)}for(const z of zombies)if(z.alive){if(z.mixer)z.mixer.update(dt);const p=z.g.position,t=new THREE.Vector3(camera.position.x,0,camera.position.z).sub(p),d=t.length();if(d>1.35){t.normalize();const nx=p.x+t.x*z.speed*dt,nz=p.z+t.z*z.speed*dt;if(!blocked(nx,nz,.35)){p.x=nx;p.z=nz}}else{z.attack-=dt;if(z.attack<=0){health=Math.max(0,health-7);z.attack=.75;if(!health)overlay("YOU WERE OVERRUN","Wave "+round+" · "+kills+" eliminations · "+supplies+" supplies.")}}animateZombie(z,dt,clock.elapsedTime,camera.position)}for(const item of loot)animateLoot(item,clock.elapsedTime);if(remaining===0&&zombies.every(z=>!z.alive)&&zombies.length){round++;remaining=round*4+5;spawn=2}const near=loot.some(l=>!l.used&&l.g.position.distanceTo(camera.position)<2.8),exit=openExit&&camera.position.distanceTo(new THREE.Vector3(0,0,-198))<5;$("prompt").style.display=near||exit?"block":"none";$("prompt").textContent=near?"[E] SEARCH SUPPLY CRATE":exit?"[E] EXTRACT":"";net+=dt;if(net>.12&&conn?.open){conn.send({type:"p",id:host?"host":"guest",x:camera.position.x,z:camera.position.z,yaw});net=0}hud()}renderer.render(scene,camera)}renderer.setAnimationLoop(animate);
+ spawn-=dt;if(remaining>0&&spawn<=0){zombie();remaining--;spawn=Math.max(.65,2-round*.05)}for(const z of zombies)if(z.alive){if(z.mixer)z.mixer.update(dt);const p=z.g.position,t=new THREE.Vector3(camera.position.x,0,camera.position.z).sub(p),d=t.length();if(d>1.35){t.normalize();const nx=p.x+t.x*z.speed*dt,nz=p.z+t.z*z.speed*dt;if(!blocked(nx,nz,.35)){p.x=nx;p.z=nz}}else{z.attack-=dt;if(z.attack<=0){health=Math.max(0,health-7);z.attack=.75;if(!health)overlay("YOU WERE OVERRUN","Wave "+round+" · "+kills+" eliminations · "+supplies+" supplies.")}}animateZombie(z,dt,clock.elapsedTime,camera.position)}for(const item of loot)animateLoot(item,clock.elapsedTime);if(remaining===0&&zombies.every(z=>!z.alive)&&zombies.length){round++;remaining=round*4+5;spawn=2}const near=loot.some(l=>!l.used&&l.g.position.distanceTo(camera.position)<2.8),nearDoor=doors.some(d=>new THREE.Vector3(d.x,1,d.z).distanceTo(camera.position)<3.1),exit=openExit&&camera.position.distanceTo(new THREE.Vector3(0,0,-198))<5;$("prompt").style.display=near||nearDoor||exit?"block":"none";$("prompt").textContent=nearDoor?"[E] "+(doors.find(d=>new THREE.Vector3(d.x,1,d.z).distanceTo(camera.position)<3.1)?.open?"CLOSE DOOR":"OPEN DOOR"):near?"[E] SEARCH SUPPLY CRATE":exit?"[E] EXTRACT":"";net+=dt;if(net>.12&&conn?.open){conn.send({type:"p",id:host?"host":"guest",x:camera.position.x,z:camera.position.z,yaw});net=0}hud()}renderer.render(scene,camera)}renderer.setAnimationLoop(animate);
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});hud();
