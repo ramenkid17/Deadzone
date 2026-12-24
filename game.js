@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createAtmosphere, updateAtmosphere } from "./effects.js";
 import { animateZombie, animateLoot, createZombieRig } from "./animations.js";
 import { createSurfaceTexture } from "./visuals.js";
+import { createWeather, updateWeather, createStreetEnvironment, updateWorldLighting } from "./environment.js";
 import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 const $=id=>document.getElementById(id), scene=new THREE.Scene();
 scene.background=new THREE.Color(0x77837c); scene.fog=new THREE.FogExp2(0x77837c,.009);
@@ -18,6 +19,7 @@ for(let z=15;z>-205;z-=8){const mark=new THREE.Mesh(new THREE.PlaneGeometry(.12,
 const atmosphere = createAtmosphere(scene);
 const box=(x,y,z,w,h,d,c,solid=true)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));o.castShadow=true;o.receiveShadow=true;o.position.set(x,y,z);scene.add(o);if(solid)obstacles.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});return o};
 const blocked=(x,z,r=.4)=>obstacles.some(o=>x+r>o.minX&&x-r<o.maxX&&z+r>o.minZ&&z-r<o.maxZ);
+const streetEnvironment=createStreetEnvironment(scene);obstacles.push(...streetEnvironment.obstacles);const weather=createWeather(scene);
 function house(x,z,i){
  const w=7+Math.random()*4,d=7+Math.random()*4,h=3.5+Math.random()*1.5;
  const colors=[0x77776b,0x625e55,0x7c6654,0x58665e,0x777d78,0x554f49],roofColors=[0x302d2a,0x45413a,0x343b36];
@@ -52,9 +54,10 @@ function house(x,z,i){
   chimney.castShadow=true;chimney.receiveShadow=true;chimney.position.set(x+w*.28,h+1,z-d*.22);scene.add(chimney);
  }
  box(x-1.5,1,front,.9,2,.12,0x30251e,false);
+ const doorFrame=box(x-1.5,1,front+.08,1.04,2.12,.08,0x40362d,false);
  for(const side of [-1,1]){
   const wx=x+side*2;
-  box(wx,2.1,front,1.2,1.05,.12,0x202c2b,false);
+  const pane=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.05,.12),new THREE.MeshStandardMaterial({color:0x172321,roughness:.25,metalness:.12,emissive:0x263b32,emissiveIntensity:.22}));pane.position.set(wx,2.1,front);pane.castShadow=false;scene.add(pane);
   if(Math.random()>.25)box(wx,2.1,front+.1,1.3,.12,.08,0x493c30,false);
   if(style===4)box(wx,1.1,front+.12,.12,2,.1,0x493c30,false);
  }
@@ -91,7 +94,7 @@ for(let i=0;i<2;i++){const c=renderer.xr.getController(i);c.addEventListener("se
 function animate(){
  const dt=Math.min(clock.getDelta(),.05);
  fireWait=Math.max(0,fireWait-dt);
- updateAtmosphere(atmosphere,dt,camera);
+ updateAtmosphere(atmosphere,dt,camera);updateWeather(weather,dt,camera,clock.elapsedTime);updateWorldLighting(streetEnvironment,clock.elapsedTime,camera,sun,scene);
  if(running){const v=(keys.ShiftLeft?7:4.5)*dt;fwd.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));let dx=0,dz=0;if(keys.KeyW||keys.ArrowUp){dx+=fwd.x*v;dz+=fwd.z*v}if(keys.KeyS||keys.ArrowDown){dx-=fwd.x*v;dz-=fwd.z*v}if(keys.KeyA||keys.ArrowLeft){dx-=right.x*v;dz-=right.z*v}if(keys.KeyD||keys.ArrowRight){dx+=right.x*v;dz+=right.z*v}move(dx,dz);camera.rotation.order="YXZ";camera.rotation.set(pitch,yaw,0);
  const isMoving=Math.abs(dx)+Math.abs(dz)>.001;
  const bob=isMoving?Math.sin(clock.elapsedTime*(keys.ShiftLeft?13:9))*.035:0;
