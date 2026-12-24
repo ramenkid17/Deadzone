@@ -111,7 +111,7 @@ function use(){
  for(const d of doors){const n=new THREE.Vector3(d.x,1,d.z).distanceTo(camera.position);if(n<doorDist){nearestDoor=d;doorDist=n}}
  if(nearestDoor){
   nearestDoor.open=!nearestDoor.open;
-  if(nearestDoor.open){const idx=obstacles.indexOf(nearestDoor.block);if(idx>=0)obstacles.splice(idx,1);nearestDoor.hinge.rotation.y=-Math.PI/2}
+  if(nearestDoor.open){const idx=obstacles.indexOf(nearestDoor.block);if(idx>=0)obstacles.splice(idx,1);nearestDoor.hinge.rotation.y=Math.PI/2}
   else{obstacles.push(nearestDoor.block);nearestDoor.hinge.rotation.y=0}
   hud();return;
  }
