@@ -15,11 +15,11 @@ const FILE_MODE=location.protocol==="file:";
 const FILE_ASSET_MANAGER=new THREE.LoadingManager();
 FILE_ASSET_MANAGER.setURLModifier(url=>{
  if(!FILE_MODE)return url;
- const clean=url.split(/[?#]/)[0].replace(/\\\\/g,"/");
+ const clean=url.split(/[?#]/)[0];
  const assets=window.DEADZONE_FILE_ASSETS||{};
  for(const [path,data] of Object.entries(assets)){
-  const suffix="/"+path.replace(/^\\.\\//,"");
-  if(clean.endsWith(suffix)||clean.endsWith(path.replace(/^\\.\\//,"")))return data;
+  const suffix="/"+path.slice(2);
+  if(clean.endsWith(suffix))return data;
  }
  return url;
 });
