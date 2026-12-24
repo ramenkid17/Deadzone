@@ -35,6 +35,6 @@ export async function startHorrorAudio(){
 }
 export async function stopHorrorAudio(){
   active=false;if(timer)clearInterval(timer);timer=null;
-  if(master&&ctx){const old=master;old.gain.setTargetAtTime(0,ctx.currentTime,.25);setTimeout(()=>{for(const n of nodes){try{n.stop?.();n.disconnect?.()}catch{}}nodes=[];try{old.disconnect()}catch{}},1100)}
+  if(master&&ctx){const old=master,oldNodes=nodes.slice();nodes=[];master=null;old.gain.setTargetAtTime(0,ctx.currentTime,.25);setTimeout(()=>{for(const n of oldNodes){try{n.stop?.();n.disconnect?.()}catch{}}try{old.disconnect()}catch{}},1100)}
 }
 export function horrorAudioActive(){return active}
