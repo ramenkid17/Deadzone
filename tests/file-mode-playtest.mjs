@@ -17,10 +17,11 @@ try {
  const meaningfulErrors=errors.filter(e=>!e.includes("ERR_FILE_NOT_FOUND"));
  if(meaningfulErrors.length) throw new Error("Browser errors: "+meaningfulErrors.join(" | "));
  console.log("PASS: direct-file build loaded all zombie and OBJ assets.");
+ await page.waitForFunction(()=>typeof window.__DEADZONE_DEBUG==="function",{timeout:30000});
  await page.locator("#start").click();
  await page.waitForTimeout(4500);
  const debug=await page.evaluate(()=>window.__DEADZONE_DEBUG?.());
  console.log("IN-GAME MODEL COUNTS:",JSON.stringify(debug));
- if(debug && debug.modelBackedZombies<1) throw new Error("No uploaded zombie model was spawned: "+JSON.stringify(debug));
+ if(!debug || debug.loadedModels!==12 || debug.modelBackedZombies<1) throw new Error("No uploaded zombie model was spawned: "+JSON.stringify(debug));
  await page.screenshot({path:"deadzone-file-mode.png",fullPage:true});
 } finally { await browser.close(); }
