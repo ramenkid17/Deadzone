@@ -29,9 +29,10 @@ function house(x,z,i){
  box(x-w/2+.13,h/2,z,.26,h,d,color);
  box(x+w/2-.13,h/2,z,.26,h,d,color);
  box(x,h/2,z-d/2+.13,w,h,.26,color);
- const doorX=x-1.5,doorWidth=1.18,frontWallWidth=(w-doorWidth)/2;
- box(x-w/2+frontWallWidth/2,h/2,front,frontWallWidth,h,.26,color);
- box(x+w/2-frontWallWidth/2,h/2,front,frontWallWidth,h,.26,color);
+ const doorX=x-1.5,doorWidth=1.18,leftEdge=x-w/2,rightEdge=x+w/2;
+ const leftWallWidth=doorX-doorWidth/2-leftEdge,rightWallWidth=rightEdge-(doorX+doorWidth/2);
+ box(leftEdge+leftWallWidth/2,h/2,front,leftWallWidth,h,.26,color);
+ box(doorX+doorWidth/2+rightWallWidth/2,h/2,front,rightWallWidth,h,.26,color);
  if(style===0||style===3){
   const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.78,1.7,4),mat(roofColors[i%3]));
   roof.position.set(x,h+.7,z);roof.rotation.y=Math.PI/4;scene.add(roof);
