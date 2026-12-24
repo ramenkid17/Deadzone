@@ -30,7 +30,8 @@ export function animateZombie(zombie,dt,time,playerPosition) {
   const stride=Math.sin(phase),sway=Math.sin(phase*.5);
   p.y=moving?Math.abs(stride)*.025:Math.sin(time*1.5+(zombie.phase||0))*.008;
   zombie.g.rotation.z=sway*(moving?.018:.008);
-  // AnimationMixer clips own the skeleton when present; procedural posing is only a fallback.\n  if(!zombie.mixer)for(const item of zombie.rig||[]){
+  // AnimationMixer clips own the skeleton when present; procedural posing is only a fallback.
+  if(!zombie.mixer)for(const item of zombie.rig||[]){
     const {bone,kind,base,side}=item;
     const sign=side||1;
     let amount=0;
