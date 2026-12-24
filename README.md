@@ -9,7 +9,9 @@ A browser-based 3D survival prototype using Three.js.
 - Searchable supply, ammunition, and medical caches; collect five supply crates to unlock the extraction beacon.
 - Live minimap showing the player's heading, nearby unsearched caches, and the extraction marker.
 - Flashlight toggle, crouching, and a stamina meter that drains while sprinting and recovers at rest.
-- Escalating zombie waves, health, ammo, reloads and a simple supplies counter.
+- Escalating enemy waves, health, supplies and a survival counter.
+- Original procedural horror ambience: layered low drones, filtered wind-like noise and distant dissonant tones, with an in-game audio toggle.
+- Additional CC0 creature and location assets streamed from Mint: Realistic Zombie Man, Crawling Zombie, Scary Monster Creature and Abandoned Asylum. The crawler and monster use their distinctive static poses with procedural movement; these models do not include animation clips.
 - Experimental PeerJS room connection (one host and one guest); currently synchronizes player positions only.
 - Separate WebXR VR Survival and Mixed Reality Room Mode entry points (MR appears only when the browser reports `immersive-ar` support). MR hides the virtual neighborhood and places six supply caches in a fan ahead of the player based on their initial viewing direction. Color-coded floor rings identify cache types, and room-mode interaction uses horizontal distance so floor-level objects remain reachable.
 
@@ -28,6 +30,14 @@ A browser-based 3D survival prototype using Three.js.
 - Additional optional creature GLBs are loaded when present.
 
 The abandoned house asset is CC0. The zombie pack permits use in a project but prohibits redistribution of its raw model files. Keep those models in your own local project folder; they are not committed here.
+
+## External model credits and licenses
+- Realistic Zombie Man — Mint, CC0 1.0: https://mint.gg/free-3d-models/realistic-zombie-man
+- Crawling Zombie — Mint, CC0 1.0: https://mint.gg/free-3d-models/crawling-zombie
+- Scary Monster Creature — Mint, CC0 1.0: https://mint.gg/free-3d-models/scary-monster-creature
+- Abandoned Asylum — Mint, CC0 1.0: https://mint.gg/free-3d-models/abandoned-asylum
+
+These models are loaded from Mint CDN URLs at runtime, so an internet connection is required. Their license pages identify them as CC0 1.0. Existing optional local zombie-pack files remain local-only.
 
 ## Controls
 - WASD / arrow keys: move
