@@ -6,7 +6,8 @@ A browser-based 3D survival prototype using Three.js.
 - Randomized neighborhood layout with varied house shapes, colors, roofs, windows, sheds, fences, trees and street clutter.
 - Enterable houses with hinged doors, walkable interiors, varied furniture layouts, and occasional interior lights.
 - Collision around building walls, furniture, doors, cars, and trees.
-- Searchable supply crates; collect five supplies to unlock the extraction beacon.
+- Searchable supply, ammunition, and medical caches; collect five supply crates to unlock the extraction beacon.
+- Flashlight toggle, crouching, and a stamina meter that drains while sprinting and recovers at rest.
 - Escalating zombie waves, health, ammo, reloads and a simple supplies counter.
 - Experimental PeerJS room connection (one host and one guest); currently synchronizes player positions only.
 - Experimental WebXR entry point.
@@ -31,8 +32,10 @@ The abandoned house asset is CC0. The zombie pack permits use in a project but p
 - WASD / arrow keys: move
 - Mouse: look
 - Left click: fire
-- Shift: sprint
-- E: open/close a nearby house door, search a crate, or extract
+- Shift: sprint (uses stamina)
+- C: crouch
+- F: toggle flashlight
+- E: open/close a nearby house door, search a supply/ammo/medical cache, or extract
 - R: reload
 - Esc: release mouse
 
