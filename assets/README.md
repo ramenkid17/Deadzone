@@ -10,7 +10,9 @@ The game loads it locally, hides the terrain patch, varies selected props and ve
 
 ## Zombies
 
-The game looks for these optional local GLB files:
+The project includes `assets/zombies/cc0_zombie.glb`, a rigged CC0 zombie with walk and idle clips from Vuena. The game blends between those clips while approaching or standing near the player.
+
+The game can also load these optional local GLB files from the separate supplied pack:
 
 - `assets/zombies/zombie_character.glb`
 - `assets/zombies/zombie_character_2.glb`
@@ -26,4 +28,4 @@ The game looks for these optional local GLB files:
 
 The supplied zombie pack says its models may be used in games but the raw model files may not be redistributed. Keep them in a private/local project unless the creator confirms public hosting in a browser game is allowed. The models have rigs but no animation clips; the game supplies procedural movement.
 
-The project remains playable without optional local assets, but uses simple fallback geometry until the models are added.
+The supplied pack contains more detailed models, but its license prohibits redistributing the raw files. Keep those models in a private/local project unless the creator confirms public hosting is allowed. The CC0 zombie included in this repository remains available as the public fallback.
