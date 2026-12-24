@@ -1,0 +1,20 @@
+import { chromium } from "playwright";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+const browser = await chromium.launch({headless:true,args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--allow-file-access-from-files"]});
+const page = await browser.newPage({viewport:{width:1365,height:768}});
+const errors=[];
+page.on("pageerror",e=>errors.push(e.message));
+page.on("console",m=>{if(m.type()==="error")errors.push(m.text())});
+try {
+ await page.goto(pathToFileURL(path.resolve("file-mode.html")).href,{waitUntil:"domcontentloaded",timeout:60000});
+ await page.locator("#load").waitFor({state:"visible",timeout:60000});
+ await page.waitForFunction(()=>document.querySelector("#load")?.textContent?.includes("World ready"),{timeout:120000});
+ const status=await page.locator("#load").textContent();
+ console.log("DIRECT FILE STATUS:",status);
+ if(!/12 creature models/.test(status||"")) throw new Error("Expected all 12 uploaded zombie models, got: "+status);
+ if(!/48 world assets/.test(status||"")) throw new Error("Expected the supplied OBJ props/environment models to be placed, got: "+status);
+ if(errors.length) throw new Error("Browser errors: "+errors.join(" | "));
+ console.log("PASS: direct-file build loaded all zombie and OBJ assets.");
+ await page.screenshot({path:"deadzone-file-mode.png",fullPage:true});
+} finally { await browser.close(); }
