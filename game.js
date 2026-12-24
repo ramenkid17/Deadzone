@@ -144,12 +144,11 @@ const modelPaths=[
  {file:"horror_creature.glb",kind:"stalker"}
 ];
 await Promise.all(modelPaths.map(async entry=>{try{const asset=await loader.loadAsync("./assets/zombies/"+entry.file);asset.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.68,o.material.roughness??.8);o.material.envMapIntensity=.45}}});models.push({scene:asset.scene,animations:asset.animations||[],kind:entry.kind})}catch(e){console.warn("Creature model unavailable:",entry.kind,e)}}));
-try{const h=(await loader.loadAsync("https://cdn.mint.gg/owned-artifacts/d4cc71814ff2191b33681d862d5373374010c1ffb3ef8aa9a2eb4c2633cf0354")).scene;h.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material.roughness=.95}});const m=h.clone(true);m.scale.setScalar(13);m.rotation.y=-Math.PI/2;const b=new THREE.Box3().setFromObject(m);m.position.set(46,-b.min.y,-142);scene.add(m);obstacles.push({minX:34,maxX:58,minZ:-151,maxZ:-133})}catch(e){console.warn("Asylum landmark unavailable",e)}
 const mrWorldObjects=scene.children.filter(o=>!o.isLight);
 const mrLoot=loot.slice(0,6);
 const lootHome=loot.map(l=>l.g.position.clone());
 let mrPlaced=false;
-$("load").textContent="World ready · "+models.length+" creature models loaded";
+$("load").textContent="World ready · "+models.length+" local creature models"+(houseAsset?" · detailed house loaded":" · add the house model to assets/environment");
 let running=false,mrMode=false,health=100,kills=0,round=1,remaining=9,spawn=1,ammo=12,reserve=60,supplies=0,openExit=false,yaw=0,pitch=0,locked=false,fireWait=0,peer=null,conn=null,room="",host=false,net=0;
 let stamina=100,flashlightOn=false,mapTick=0;
 const flashlightTarget=new THREE.Object3D();flashlightTarget.position.set(0,0,-1);camera.add(flashlightTarget);
