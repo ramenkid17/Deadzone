@@ -13,7 +13,8 @@ export function createWeather(scene) {
   geometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
   const rain=new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:0xb8c9d0,transparent:true,opacity:.23}));
   rain.visible=false;scene.add(rain);
-  return {rain,speeds,lightning:0,nextFlash:18+Math.random()*35};
+  const lightningLight=new THREE.DirectionalLight(0xdceaff,0);scene.add(lightningLight);scene.add(lightningLight.target);
+  return {rain,speeds,lightningLight,speeds,lightning:0,nextFlash:18+Math.random()*35};
 }
 export function updateWeather(weather,dt,camera,time) {
   const raining=(Math.sin(time*.035)+Math.sin(time*.011)>.65);
@@ -35,6 +36,9 @@ export function updateWeather(weather,dt,camera,time) {
   weather.nextFlash-=dt;
   if(weather.nextFlash<=0){weather.lightning=.16;weather.nextFlash=28+Math.random()*48}
   weather.lightning=Math.max(0,weather.lightning-dt);
+  weather.lightningLight.position.set(camera.position.x+18,28,camera.position.z-22);
+  weather.lightningLight.target.position.copy(camera.position);
+  weather.lightningLight.intensity=weather.lightning>0?7*(weather.lightning/.16):0;
   if(weather.lightning>0)weather.rain.material.opacity=.55;
   else weather.rain.material.opacity=raining?.23:0;
 }
