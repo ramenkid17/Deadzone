@@ -10,6 +10,7 @@ import { positionMRLoot, setMRLootMarkers } from "./mr.js";
 import { startHorrorAudio, stopHorrorAudio, horrorAudioActive } from "./horror-audio.js";
 import { createWeather, updateWeather, createStreetEnvironment, updateWorldLighting } from "./environment.js";
 import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
+const FILE_MODE=location.protocol==="file:";
 const $=id=>document.getElementById(id), scene=new THREE.Scene();
 scene.background=new THREE.Color(0x77837c); scene.fog=new THREE.FogExp2(0x77837c,.009);
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,450); camera.position.set(0,1.7,12);
@@ -129,7 +130,7 @@ function crate(x,z,type){
  const colors={supply:0x826a43,ammo:0x596b75,med:0x657d5b};
  const g=new THREE.Group(),c=mat(colors[kind]);const a=new THREE.Mesh(new THREE.BoxGeometry(.9,.7,.8),c);a.castShadow=true;a.receiveShadow=true;a.position.y=.38;g.add(a);const stripe=new THREE.Mesh(new THREE.BoxGeometry(.95,.1,.84),mat(0xb5a16e));stripe.castShadow=true;stripe.position.y=.5;g.add(stripe);const lightColor=kind==="med"?0x9acb8b:kind==="ammo"?0x9bb9c8:0xd5b477;
  const l=new THREE.PointLight(lightColor,1.4,4);l.position.y=1;g.add(l);g.position.set(x,0,z);scene.add(g);loot.push({g,used:false,type:kind})}
-try{const houseGLTF=await loader.loadAsync("./assets/environment/abandoned_house.glb");houseAsset=houseGLTF.scene;console.info("Detailed abandoned house model loaded")}catch(e){console.warn("Local abandoned house model not found; using procedural fallback",e)}
+if(!FILE_MODE){try{const houseGLTF=await loader.loadAsync("./assets/environment/abandoned_house.glb");houseAsset=houseGLTF.scene;console.info("Detailed abandoned house model loaded")}catch(e){console.warn("Local abandoned house model not found; using procedural fallback",e)}}else{console.info("File mode: using built-in procedural house fallback")}
 for(let z=-14,i=0;z>-185;z-=23+Math.random()*8)for(const s of [-1,1])house(s*(13+Math.random()*7),z+(Math.random()-.5)*7,i++);
 for(let i=0;i<25;i++){const p=clearSpot();if(Math.random()<.65){const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,2.8,6),mat(0x30281f));t.castShadow=true;t.receiveShadow=true;t.position.set(p.x,1.4,p.z);scene.add(t);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7,1),mat(0x2d3c31));crown.castShadow=true;crown.receiveShadow=true;crown.position.set(p.x,3.3,p.z);scene.add(crown);obstacles.push({minX:p.x-.7,maxX:p.x+.7,minZ:p.z-.7,maxZ:p.z+.7})}else box(p.x,.5,p.z,1.6,1,.8,0x3e4541,false)}
 for(let i=0;i<16;i++){const p=clearSpot();crate(p.x,p.z)}
@@ -148,14 +149,14 @@ const modelPaths=[
  {file:"demon_creature.glb",kind:"stalker"},
  {file:"horror_creature.glb",kind:"stalker"}
 ]
-await Promise.all(modelPaths.map(async entry=>{try{const asset=await loader.loadAsync("./models/zombies/"+entry.file);asset.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.68,o.material.roughness??.8);o.material.envMapIntensity=.45}}});models.push({scene:asset.scene,animations:asset.animations||[],kind:entry.kind})}catch(e){console.warn("Creature model unavailable:",entry.kind,e)}}));
-const postApocalypseAssets=await addPostApocalypseAssets(scene,obstacles,clearSpot);
+if(!FILE_MODE){await Promise.all(modelPaths.map(async entry=>{try{const asset=await loader.loadAsync("./models/zombies/"+entry.file);asset.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.68,o.material.roughness??.8);o.material.envMapIntensity=.45}}});models.push({scene:asset.scene,animations:asset.animations||[],kind:entry.kind})}catch(e){console.warn("Creature model unavailable:",entry.kind,e)}}))}
+const postApocalypseAssets=FILE_MODE?{loaded:0,total:13,placed:0}:await addPostApocalypseAssets(scene,obstacles,clearSpot);
 console.info("Post-apocalypse assets:",postApocalypseAssets.loaded+"/"+postApocalypseAssets.total+" model types loaded; "+postApocalypseAssets.placed+" objects placed");
 const mrWorldObjects=scene.children.filter(o=>!o.isLight);
 const mrLoot=loot.slice(0,6);
 const lootHome=loot.map(l=>l.g.position.clone());
 let mrPlaced=false;
-$("load").textContent="World ready · "+models.length+" creature models · "+postApocalypseAssets.placed+" world assets"+(houseAsset?" · detailed house loaded":"");
+$("load").textContent=FILE_MODE?"World ready · File mode · built-in fallback models":"World ready · "+models.length+" creature models · "+postApocalypseAssets.placed+" world assets"+(houseAsset?" · detailed house loaded":"");
 let running=false,mrMode=false,health=100,kills=0,round=1,remaining=9,spawn=1,ammo=12,reserve=60,supplies=0,openExit=false,yaw=0,pitch=0,locked=false,fireWait=0,peer=null,conn=null,room="",host=false,net=0;
 let stamina=100,flashlightOn=false,mapTick=0;
 const flashlightTarget=new THREE.Object3D();flashlightTarget.position.set(0,0,-1);camera.add(flashlightTarget);
@@ -187,7 +188,7 @@ function use(){
 }
 function move(dx,dz){let x=camera.position.x+dx,z=camera.position.z+dz;if(Math.abs(x)<118&&!blocked(x,camera.position.z))camera.position.x=x;if(z<20&&z>-218&&!blocked(camera.position.x,z))camera.position.z=z}
 function remote(data){let r=remotes.get(data.id);if(!r){const m=new THREE.Mesh(new THREE.CapsuleGeometry(.35,.85,4,8),mat(0x526d8a));m.position.y=1;scene.add(m);r={m};remotes.set(data.id,r)}r.m.position.set(data.x,0,data.z);r.m.rotation.y=data.yaw}
-async function multiplayer(mode){try{const {default:Peer}=await import("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm");host=mode==="HOST";room=host?Math.random().toString(36).slice(2,7).toUpperCase():$("roomCode").value.trim().toUpperCase();if(!room){$("load").textContent="Enter your friend's room code.";return}peer=new Peer(host?"deadzone-"+room.toLowerCase():undefined);peer.on("open",()=>{if(host){$("roomCode").value=room;$("load").textContent="Room code: "+room+" — share it with your friend."}else{conn=peer.connect("deadzone-"+room.toLowerCase(),{reliable:true});wire(conn)}});peer.on("connection",c=>{if(host){conn=c;wire(c)}});peer.on("error",e=>$("load").textContent="Connection error: "+e.message)}catch(e){$("load").textContent="Could not connect. Check internet and try again."}}
+async function multiplayer(mode){try{const Peer=window.Peer;if(!Peer)throw new Error("Online co-op library did not load. Check your internet connection.");host=mode==="HOST";room=host?Math.random().toString(36).slice(2,7).toUpperCase():$("roomCode").value.trim().toUpperCase();if(!room){$("load").textContent="Enter your friend's room code.";return}peer=new Peer(host?"deadzone-"+room.toLowerCase():undefined);peer.on("open",()=>{if(host){$("roomCode").value=room;$("load").textContent="Room code: "+room+" — share it with your friend."}else{conn=peer.connect("deadzone-"+room.toLowerCase(),{reliable:true});wire(conn)}});peer.on("connection",c=>{if(host){conn=c;wire(c)}});peer.on("error",e=>$("load").textContent="Connection error: "+e.message)}catch(e){$("load").textContent="Could not connect. Check internet and try again."}}
 function wire(c){c.on("open",()=>{ $("load").textContent="Connected. Starting co-op.";start()});c.on("data",d=>{if(d.type==="p")remote(d)});c.on("close",()=>$("roomStatus").textContent="PARTNER LEFT")}
 document.addEventListener("keydown",e=>{keys[e.code]=true;if(e.code==="KeyE"&&!e.repeat)use();if(e.code==="KeyF"&&!e.repeat){flashlightOn=!flashlightOn;flashlight.intensity=flashlightOn?22:0;hud()}if(e.code==="KeyR"&&!e.repeat&&ammo<12&&reserve){const n=Math.min(12-ammo,reserve);ammo+=n;reserve-=n;hud()}});document.addEventListener("keyup",e=>keys[e.code]=false);document.addEventListener("pointerlockchange",()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener("mousemove",e=>{if(locked){yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0022,-1.25,1.25)}});renderer.domElement.addEventListener("click",()=>{if(running&&!locked)renderer.domElement.requestPointerLock?.();else fire()});document.addEventListener("mousedown",e=>{if(e.button===0&&running&&locked)fire()});
 $("start").onclick=()=>{room="";start("desktop")};
