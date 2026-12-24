@@ -11,7 +11,7 @@ A browser-based 3D survival prototype using Three.js.
 - Flashlight toggle, crouching, and a stamina meter that drains while sprinting and recovers at rest.
 - Escalating enemy waves, health, supplies and a survival counter.
 - Original procedural horror ambience: layered low drones, filtered wind-like noise and distant dissonant tones, with an in-game audio toggle.
-- A CC0 animated zombie model is included locally. Additional, more detailed zombie GLBs from the supplied model pack can be loaded from `assets/zombies/`; those models are rigged but contain no animation clips, so the game uses procedural movement for them.
+- Twelve supplied zombie GLBs are loaded from `models/zombies/`. Their rigs are driven by procedural movement because the supplied FBX/GLB files contain no animation clips.
 - Experimental PeerJS room connection (one host and one guest); currently synchronizes player positions only.
 - Separate WebXR VR Survival and Mixed Reality Room Mode entry points (MR appears only when the browser reports `immersive-ar` support). MR hides the virtual neighborhood and places six supply caches in a fan ahead of the player based on their initial viewing direction. Color-coded floor rings identify cache types, and room-mode interaction uses horizontal distance so floor-level objects remain reachable.
 
@@ -22,7 +22,7 @@ A browser-based 3D survival prototype using Three.js.
 4. Open the server URL in Chrome. Internet is required for Three.js and PeerJS CDN imports.
 
 ## Local asset paths
-- assets/environment/abandoned_house.glb
+- assets/environment/abandoned_house.glb (the detailed 49 MB house model; add this file to activate the detailed house variant)
 - assets/zombies/cc0_zombie.glb (included; CC0)\n- assets/zombies/zombie_character.glb
 - assets/zombies/zombie_character_2.glb
 - assets/zombies/zombie_character_3.glb
@@ -47,16 +47,16 @@ This is a prototype, not a finished multiplayer game. Co-op currently shows the 
 
 ## Current asset status
 
-The CC0 animated zombie model is committed in `assets/zombies/cc0_zombie.glb`. The abandoned-house GLB is **not** committed because the uploaded archive was not available in the current build workspace; add the optimized model as `assets/environment/abandoned_house.glb` to enable the high-detail building variant. Until then, the improved procedural houses are used automatically. The optional supplied zombie pack remains local-only because its license does not allow raw-file redistribution.
+The abandoned-house GLB is available from the user's uploaded `AbandonedHouse.zip`; it must be extracted to `assets/environment/abandoned_house.glb` in the repository to activate the detailed house. The twelve supplied zombie GLBs are loaded from `models/zombies/`.
 
 
 ## Supplied Post-Apocalypse sample models
 
-The OBJ models uploaded to this repository are now loaded by `post-apocalypse-assets.js` and placed around the neighborhood when a run starts:
+The uploaded OBJ models are loaded by `post-apocalypse-assets.js` and deliberately placed along the road so they are visible during normal play:
 - Environment: boarded brick wall, concrete walls, ruined concrete wall, cracked floor, road tile, and dead tree.
 - Props: wrecked cars, rubble, scrap barricades, broken street lamps, barrels, machetes, and pipe-rifle props.
-- The scavenger OBJ is stored in `models/characters/` but is not spawned as an NPC because this OBJ export has no animation rig or animation clips.
+- The scavenger OBJ in `models/characters/` is now placed as a static world character because that OBJ export has no animation rig or animation clips.
 
-**Texture note:** the matching MTL files are stored beside each OBJ, but their referenced texture images were not included in the upload. The game currently applies fallback materials so the geometry can appear; the original detailed textures will not show until the pack's texture folder is added and the material paths are repaired.
+**Texture note:** the matching MTL files are stored beside each OBJ, but their referenced texture images were not included in the upload. The game currently applies readable fallback materials because the sample pack's referenced texture images were not part of that upload.
 
 **Licensing note:** no license document was included with the extracted files. Check the sample pack's creator terms before distributing the public repository or a public game build with these raw model files.
