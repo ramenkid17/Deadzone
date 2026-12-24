@@ -14,7 +14,7 @@ export function createWeather(scene) {
   const rain=new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:0xb8c9d0,transparent:true,opacity:.23}));
   rain.visible=false;scene.add(rain);
   const lightningLight=new THREE.DirectionalLight(0xdceaff,0);scene.add(lightningLight);scene.add(lightningLight.target);
-  return {rain,speeds,lightningLight,speeds,lightning:0,nextFlash:18+Math.random()*35};
+  return {rain,speeds,lightningLight,lightning:0,nextFlash:18+Math.random()*35};
 }
 export function updateWeather(weather,dt,camera,time) {
   const raining=(Math.sin(time*.035)+Math.sin(time*.011)>.65);
