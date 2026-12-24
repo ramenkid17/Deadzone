@@ -11,7 +11,7 @@ A browser-based 3D survival prototype using Three.js.
 - Flashlight toggle, crouching, and a stamina meter that drains while sprinting and recovers at rest.
 - Escalating enemy waves, health, supplies and a survival counter.
 - Original procedural horror ambience: layered low drones, filtered wind-like noise and distant dissonant tones, with an in-game audio toggle.
-- Local zombie GLBs from the supplied model pack can be loaded from `assets/zombies/`. The supplied pack contains rigged models but no animation clips, so the game uses procedural movement for them.
+- A CC0 animated zombie model is included locally. Additional, more detailed zombie GLBs from the supplied model pack can be loaded from `assets/zombies/`; those models are rigged but contain no animation clips, so the game uses procedural movement for them.
 - Experimental PeerJS room connection (one host and one guest); currently synchronizes player positions only.
 - Separate WebXR VR Survival and Mixed Reality Room Mode entry points (MR appears only when the browser reports `immersive-ar` support). MR hides the virtual neighborhood and places six supply caches in a fan ahead of the player based on their initial viewing direction. Color-coded floor rings identify cache types, and room-mode interaction uses horizontal distance so floor-level objects remain reachable.
 
@@ -23,7 +23,7 @@ A browser-based 3D survival prototype using Three.js.
 
 ## Local asset paths
 - assets/environment/abandoned_house.glb
-- assets/zombies/zombie_character.glb
+- assets/zombies/cc0_zombie.glb (included; CC0)\n- assets/zombies/zombie_character.glb
 - assets/zombies/zombie_character_2.glb
 - assets/zombies/zombie_character_3.glb
 - assets/zombies/two_headed_zombie.glb
@@ -31,7 +31,7 @@ A browser-based 3D survival prototype using Three.js.
 
 The abandoned house asset is CC0. The zombie pack permits use in a project but prohibits redistribution of its raw model files. Keep those models in your own local project folder; they are not committed here.
 
-## Asset licensing\n\n- Abandoned House by Riclmbr: CC0 1.0. The optimized web version is included as a separate file for the project.\n- Horror Monsters & Zombies pack: the included README permits use in games but prohibits redistribution of the raw model files. Keep those files in your own project and do not commit them to this public repository unless the creator confirms that is permitted.\n\n## Controls
+## Asset licensing\n\n- Abandoned House by Riclmbr: CC0 1.0. The optimized 15 MB file is supplied separately and must be placed at `assets/environment/abandoned_house.glb`.\n- Zombie by Vuena: CC0 1.0. Included at `assets/zombies/cc0_zombie.glb`.\n- Horror Monsters & Zombies pack: the included README permits use in games but prohibits redistribution of the raw model files. Keep those files in your own project and do not commit them to this public repository unless the creator confirms that is permitted.\n\n## Controls
 - WASD / arrow keys: move
 - Mouse: look
 - Left click: fire
