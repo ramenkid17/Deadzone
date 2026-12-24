@@ -48,3 +48,15 @@ This is a prototype, not a finished multiplayer game. Co-op currently shows the 
 ## Current asset status
 
 The CC0 animated zombie model is committed in `assets/zombies/cc0_zombie.glb`. The abandoned-house GLB is **not** committed because the uploaded archive was not available in the current build workspace; add the optimized model as `assets/environment/abandoned_house.glb` to enable the high-detail building variant. Until then, the improved procedural houses are used automatically. The optional supplied zombie pack remains local-only because its license does not allow raw-file redistribution.
+
+
+## Supplied Post-Apocalypse sample models
+
+The OBJ models uploaded to this repository are now loaded by `post-apocalypse-assets.js` and placed around the neighborhood when a run starts:
+- Environment: boarded brick wall, concrete walls, ruined concrete wall, cracked floor, road tile, and dead tree.
+- Props: wrecked cars, rubble, scrap barricades, broken street lamps, barrels, machetes, and pipe-rifle props.
+- The scavenger OBJ is stored in `models/characters/` but is not spawned as an NPC because this OBJ export has no animation rig or animation clips.
+
+**Texture note:** the matching MTL files are stored beside each OBJ, but their referenced texture images were not included in the upload. The game currently applies fallback materials so the geometry can appear; the original detailed textures will not show until the pack's texture folder is added and the material paths are repaired.
+
+**Licensing note:** no license document was included with the extracted files. Check the sample pack's creator terms before distributing the public repository or a public game build with these raw model files.
