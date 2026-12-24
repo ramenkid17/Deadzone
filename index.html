@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DEAD ZONE — Survival</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0b;color:#e8eee9;font-family:Arial,sans-serif}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}#brand{position:absolute;left:22px;top:18px;font-weight:900;letter-spacing:5px}
+#stats{position:absolute;left:22px;top:52px;display:flex;gap:8px}.stat{background:#08100edb;border:1px solid #61736a66;padding:9px 13px;min-width:85px}.stat small{display:block;color:#91a69a;font-size:9px;letter-spacing:2px}.stat b{font-size:19px}
+#hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#07100edb;padding:9px 14px;font-size:12px;white-space:nowrap}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#050909ed;z-index:5;padding:20px}.panel{width:min(560px,95vw);border:1px solid #61776a66;background:#0a1110;padding:30px}.eyebrow{color:#9ab99d;letter-spacing:4px;font-size:10px}h1{font-size:58px;line-height:.9;letter-spacing:3px;margin:14px 0}p{color:#aab8ae;line-height:1.6;font-size:14px}button{background:#c3d4b7;color:#101710;border:0;padding:14px 20px;font-weight:900;letter-spacing:2px;cursor:pointer;width:100%;margin-top:10px}#load{color:#a9b9ad;font-size:12px;margin-top:14px}
+@media(max-width:600px){#brand{left:12px;top:12px}#stats{left:12px;top:42px}.stat{padding:7px 9px;min-width:65px}#hint{font-size:10px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="overlay"><div class="panel"><div class="eyebrow">SINGLE PLAYER • DESKTOP + WEBXR</div><h1>DEAD<br>ZONE</h1><p>Night has fallen. Survive each incoming wave, keep moving, and don't let the infected surround you.</p><p><b>Desktop:</b> WASD move · Mouse look · Click fire · Shift sprint<br><b>VR:</b> Left stick move · Right stick turn · Trigger fire</p><button id="start">ENTER THE ZONE</button><button id="vrStart" style="display:none;background:#19251e;color:#dce9dc;border:1px solid #5c7462">ENTER VR</button><div id="load">Preparing scene…</div></div></div>
+<div id="hud"><div id="brand">DEAD ZONE / SURVIVAL</div><div id="stats"><div class="stat"><small>ROUND</small><b id="round">1</b></div><div class="stat"><small>ELIMINATED</small><b id="kills">0</b></div><div class="stat"><small>HEALTH</small><b id="health">100</b></div><div class="stat"><small>INCOMING</small><b id="left">0</b></div></div><div id="hint">WASD MOVE · MOUSE LOOK · CLICK FIRE · SHIFT SPRINT</div></div>
+<script type="module" src="./game.js"></script>
+</body></html>
