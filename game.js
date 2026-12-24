@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { addPostApocalypseAssets } from "./post-apocalypse-assets.js";
 import { createAtmosphere, updateAtmosphere } from "./effects.js";
 import { animateZombie, animateLoot, createZombieRig } from "./animations.js";
 import { createSurfaceTexture } from "./visuals.js";
@@ -148,11 +149,13 @@ const modelPaths=[
  {file:"horror_creature.glb",kind:"stalker"}
 ]
 await Promise.all(modelPaths.map(async entry=>{try{const asset=await loader.loadAsync("./models/zombies/"+entry.file);asset.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.68,o.material.roughness??.8);o.material.envMapIntensity=.45}}});models.push({scene:asset.scene,animations:asset.animations||[],kind:entry.kind})}catch(e){console.warn("Creature model unavailable:",entry.kind,e)}}));
+const postApocalypseAssets=await addPostApocalypseAssets(scene,obstacles,clearSpot);
+console.info("Post-apocalypse assets:",postApocalypseAssets.loaded+"/"+postApocalypseAssets.total+" model types loaded; "+postApocalypseAssets.placed+" objects placed");
 const mrWorldObjects=scene.children.filter(o=>!o.isLight);
 const mrLoot=loot.slice(0,6);
 const lootHome=loot.map(l=>l.g.position.clone());
 let mrPlaced=false;
-$("load").textContent="World ready · "+models.length+" local creature models"+(houseAsset?" · detailed house loaded":" · add the house model to assets/environment");
+$("load").textContent="World ready · "+models.length+" creature models · "+postApocalypseAssets.placed+" world assets"+(houseAsset?" · detailed house loaded":"");
 let running=false,mrMode=false,health=100,kills=0,round=1,remaining=9,spawn=1,ammo=12,reserve=60,supplies=0,openExit=false,yaw=0,pitch=0,locked=false,fireWait=0,peer=null,conn=null,room="",host=false,net=0;
 let stamina=100,flashlightOn=false,mapTick=0;
 const flashlightTarget=new THREE.Object3D();flashlightTarget.position.set(0,0,-1);camera.add(flashlightTarget);
