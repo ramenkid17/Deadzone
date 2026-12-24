@@ -1,16 +1,29 @@
 # Game assets
 
-Place optional local game assets in these folders:
+## Environment
 
-- `zombies/` — compatible zombie GLB models.
-- `environment/` — environment GLB models.
+Place the optimized abandoned-house model at:
 
-The game can run without these optional models and will use its built-in fallback character.
+- `assets/environment/abandoned_house.glb`
 
-## Important asset rules
+The game loads it locally, hides the terrain patch, varies selected props and vegetation between copies, and adds collision around the exterior and the hinged front door. The file is based on the supplied Abandoned House model by Riclmbr, licensed CC0 1.0.
 
-Only add files that you have permission to use and distribute. Check each asset's license before committing it. Some downloaded asset packs allow use in a game but prohibit redistribution of the original model files.
+## Zombies
 
-The current project intentionally does not include the third-party zombie model pack. Keep restricted files local and do not push them to this repository.
+The game looks for these optional local GLB files:
 
-Expected filenames are documented in the main `game.js` file. Keep filenames and capitalization exact.
+- `assets/zombies/zombie_character.glb`
+- `assets/zombies/zombie_character_2.glb`
+- `assets/zombies/zombie_character_3.glb`
+- `assets/zombies/zombie_in_suit.glb`
+- `assets/zombies/two_headed_zombie.glb`
+- `assets/zombies/three_headed_zombie.glb`
+- `assets/zombies/mummy.glb`
+- `assets/zombies/bone_crawler_creature.glb`
+- `assets/zombies/skeletal_spider.glb`
+- `assets/zombies/demon_creature.glb`
+- `assets/zombies/horror_creature.glb`
+
+The supplied zombie pack says its models may be used in games but the raw model files may not be redistributed. Keep them in a private/local project unless the creator confirms public hosting in a browser game is allowed. The models have rigs but no animation clips; the game supplies procedural movement.
+
+The project remains playable without optional local assets, but uses simple fallback geometry until the models are added.
