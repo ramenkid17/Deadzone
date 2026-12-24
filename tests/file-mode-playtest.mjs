@@ -18,7 +18,8 @@ try {
  if(meaningfulErrors.length) throw new Error("Browser errors: "+meaningfulErrors.join(" | "));
  console.log("PASS: direct-file build loaded all zombie and OBJ assets.");
  await page.waitForFunction(()=>typeof document.querySelector("#start")?.onclick==="function",{timeout:30000});
- await page.locator("#start").click();
+ await page.locator("#start").evaluate(el=>el.click());
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector("#overlay")).display==="none",{timeout:10000});
  await page.waitForTimeout(4500);
  const debug=await page.evaluate(()=>window.__DEADZONE_DEBUG?.());
  console.log("IN-GAME MODEL COUNTS:",JSON.stringify(debug));
