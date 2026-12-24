@@ -21,15 +21,13 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Run browser playtest against Netlify
-        env:
-          GAME_URL: https://tranquil-gecko-96ae89.netlify.app/
-        run: node tests/playtest.mjs
+      - name: Test the downloaded file-mode build and bundled 3D models
+        run: node tests/file-mode-playtest.mjs
       - name: Upload playtest screenshot
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: deadzone-playtest-screenshot
-          path: deadzone-playtest.png
+          path: deadzone-file-mode.png
           if-no-files-found: ignore
           retention-days: 7
